@@ -1,0 +1,4077 @@
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#W{position:relative;width:100%;height:620px;background:#06060f;border-radius:12px;overflow:hidden;font-family:var(--font-sans,sans-serif)}
+#C{display:block;width:100%;height:100%}
+/* Side panel */
+#P{position:absolute;top:0;right:0;bottom:0;width:210px;background:rgba(6,6,18,0.92);border-left:0.5px solid rgba(255,255,255,0.09);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#P::-webkit-scrollbar{width:3px}#P::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:2px}
+.sec{border:0.5px solid rgba(255,255,255,0.08);border-radius:8px;padding:9px 10px}
+.sh{font-size:10px;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+.row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.row:last-child{margin-bottom:0}
+lbl{font-size:11px;color:rgba(255,255,255,0.45);min-width:52px}
+input[type=range]{flex:1;height:3px;accent-color:#7fb3f5}
+.val{font-size:11px;color:#7fb3f5;min-width:34px;text-align:right}
+select{background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.14);color:#ddd;border-radius:5px;font-size:11px;padding:3px 6px;width:100%}
+.btn{width:100%;padding:5px;background:rgba(127,179,245,0.1);border:0.5px solid rgba(127,179,245,0.28);color:#7fb3f5;border-radius:6px;font-size:11px;cursor:pointer;text-align:center}
+.btn:hover{background:rgba(127,179,245,0.2)}
+.btn.sm{padding:3px 7px;width:auto;font-size:10px}
+.btn.red{background:rgba(239,83,80,0.1);border-color:rgba(239,83,80,0.3);color:#ef5350}
+.btn.red:hover{background:rgba(239,83,80,0.2)}
+/* Weather badge */
+#wbadge{position:absolute;top:10px;left:10px;background:rgba(6,6,18,0.85);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 11px;min-width:160px}
+.wb-loc{font-size:12px;color:rgba(255,255,255,0.8);font-weight:500;margin-bottom:3px}
+.wb-row{font-size:11px;color:rgba(255,255,255,0.45);line-height:1.7}
+.wb-val{color:#7fb3f5}
+/* Pressure gradient bar */
+#pbar{position:absolute;bottom:10px;left:10px;width:160px}
+.pb-label{font-size:10px;color:rgba(255,255,255,0.35);margin-bottom:3px}
+.pb-grad{height:8px;border-radius:4px;background:linear-gradient(to right,#4fc3f7,#81c784,#ffb74d,#ef5350);margin-bottom:2px}
+.pb-ticks{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.3)}
+/* Status */
+#status{position:absolute;bottom:10px;right:220px;font-size:10px;color:rgba(255,255,255,0.3)}
+/* Model list */
+.ml{display:flex;flex-direction:column;gap:4px}
+.mi{border:0.5px solid rgba(255,255,255,0.09);border-radius:6px;padding:6px 8px;cursor:pointer;transition:border-color .15s}
+.mi.act{border-color:#7fb3f5;background:rgba(127,179,245,0.07)}
+.mi-h{display:flex;align-items:center;justify-content:space-between}
+.mi-n{font-size:11px;color:rgba(255,255,255,0.75)}
+.mi-s{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+/* Streamline toggle */
+#sl-toggle{display:flex;gap:5px;flex-wrap:wrap}
+.stag{padding:3px 8px;border:0.5px solid rgba(255,255,255,0.12);border-radius:10px;font-size:10px;color:rgba(255,255,255,0.4);cursor:pointer}
+.stag.on{border-color:#7fb3f5;color:#7fb3f5;background:rgba(127,179,245,0.1)}
+/* Vortex indicator */
+#vortex-bar{height:6px;border-radius:3px;margin-top:4px;background:rgba(255,255,255,0.06);overflow:hidden}
+#vortex-fill{height:100%;border-radius:3px;background:linear-gradient(to right,#4fc3f7,#ef5350);transition:width .5s}
+/* Wind Rose overlay */
+#windrose-wrap{position:absolute;top:10px;left:185px;background:rgba(6,6,18,0.88);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:6px;display:none}
+#windrose-wrap.show{display:block}
+#windrose-canvas{display:block}
+/* Power panel */
+#power-panel{position:absolute;bottom:65px;left:10px;width:160px;background:rgba(6,6,18,0.85);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 9px;display:none}
+#power-panel.show{display:block}
+.pw-title{font-size:10px;color:rgba(255,255,255,0.35);margin-bottom:4px}
+.pw-val{font-size:18px;font-weight:600;color:#7fb3f5;line-height:1}
+.pw-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px}
+.pw-bar-wrap{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;margin-top:5px;overflow:hidden}
+.pw-bar-fill{height:100%;border-radius:3px;background:linear-gradient(to right,#4fc3f7,#81c784,#ffb74d);transition:width .6s}
+/* History chart */
+#hist-panel{position:absolute;bottom:10px;right:220px;width:260px;background:rgba(6,6,18,0.88);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 9px;display:none}
+#hist-panel.show{display:block}
+#hist-canvas{display:block;margin-top:4px}
+/* Sustainability report panel */
+#sustain-panel{position:absolute;top:44px;right:220px;width:260px;background:rgba(6,6,18,0.92);border:0.5px solid rgba(127,179,245,0.2);border-radius:8px;padding:8px 10px;display:none}
+#sustain-panel.show{display:block}
+.su-title{font-size:10px;color:rgba(127,179,245,0.6);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.su-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+.su-card{background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.07);border-radius:6px;padding:5px 7px}
+.su-label{font-size:9px;color:rgba(255,255,255,0.3);margin-bottom:2px}
+.su-val{font-size:14px;font-weight:600;color:#7fb3f5;line-height:1}
+.su-unit{font-size:9px;color:rgba(255,255,255,0.3);margin-left:2px}
+.su-warn{font-size:9px;color:rgba(255,165,0,0.6)}
+.su-ok{font-size:9px;color:rgba(100,220,130,0.7)}
+#weibull-canvas{display:block;margin:4px 0}
+.su-sep{border:none;border-top:0.5px solid rgba(255,255,255,0.06);margin:5px 0}
+.su-export{display:flex;gap:4px;margin-top:5px}
+.su-btn{flex:1;padding:3px 0;background:rgba(127,179,245,0.08);border:0.5px solid rgba(127,179,245,0.25);color:#7fb3f5;border-radius:5px;font-size:10px;cursor:pointer;text-align:center}
+.su-btn:hover{background:rgba(127,179,245,0.18)}
+/* Screenshot & export button row */
+#tool-btns{position:absolute;top:10px;right:220px;display:flex;gap:5px}
+.tool-btn{padding:4px 8px;background:rgba(6,6,18,0.85);border:0.5px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.5);border-radius:6px;font-size:10px;cursor:pointer;transition:all .15s}
+.tool-btn:hover{border-color:rgba(127,179,245,0.5);color:#7fb3f5}
+.tool-btn.on{border-color:rgba(127,179,245,0.5);color:#7fb3f5;background:rgba(127,179,245,0.08)}
+/* Probe marker */
+#probe-info{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:none;background:rgba(6,6,18,0.92);border:0.5px solid rgba(127,179,245,0.4);border-radius:7px;padding:6px 10px;pointer-events:none}
+#probe-info.show{display:block}
+.pr-row{font-size:11px;color:rgba(255,255,255,0.5);line-height:1.7}
+.pr-val{color:#7fb3f5}
+/* Slice plane controls */
+#slice-panel{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:22px;display:none;flex-direction:column;align-items:center;gap:4px}
+#slice-panel.show{display:flex}
+#slice-track{width:8px;height:180px;background:rgba(255,255,255,0.06);border-radius:4px;position:relative;cursor:pointer;border:0.5px solid rgba(255,255,255,0.1)}
+#slice-thumb{width:16px;height:16px;background:#7fb3f5;border-radius:50%;position:absolute;left:50%;transform:translate(-50%,-50%);top:50%;cursor:grab;box-shadow:0 0 8px rgba(127,179,245,0.7)}
+#slice-thumb:active{cursor:grabbing}
+.slice-label{font-size:9px;color:rgba(127,179,245,0.6);writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg)}
+#slice-y-val{font-size:9px;color:#7fb3f5;background:rgba(6,6,18,0.88);border:0.5px solid rgba(127,179,245,0.3);border-radius:4px;padding:2px 4px;min-width:32px;text-align:center}
+/* Building tooltip */
+#bldg-tip{position:absolute;display:none;background:rgba(6,6,18,0.95);border:0.5px solid rgba(127,179,245,0.5);border-radius:7px;padding:7px 10px;pointer-events:none;z-index:10;min-width:140px}
+#bldg-tip.show{display:block}
+.bt-title{font-size:10px;color:rgba(127,179,245,0.7);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.bt-row{font-size:11px;color:rgba(255,255,255,0.45);line-height:1.8}
+.bt-val{color:#7fb3f5;font-weight:600}
+.bt-bar{height:4px;border-radius:2px;margin-top:3px;overflow:hidden;background:rgba(255,255,255,0.07)}
+.bt-fill{height:100%;border-radius:2px;transition:width .3s}
+/* Y-layer indicator */
+#ylayer-badge{position:absolute;bottom:62px;right:220px;font-size:10px;color:rgba(127,179,245,0.5);background:rgba(6,6,18,0.8);border:0.5px solid rgba(127,179,245,0.15);border-radius:5px;padding:3px 7px;display:none}
+
+/* ===== GREEN BUILDING PANEL ===== */
+#green-panel{position:absolute;top:44px;left:10px;width:230px;background:rgba(4,14,8,0.95);border:0.5px solid rgba(80,200,120,0.3);border-radius:10px;padding:9px 11px;display:none;z-index:20}
+#green-panel.show{display:block}
+.gp-title{font-size:10px;color:rgba(80,200,120,0.8);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.gp-score-ring{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:7px;background:rgba(80,200,120,0.05);border:0.5px solid rgba(80,200,120,0.12);border-radius:7px}
+.gp-ring-wrap{position:relative;width:52px;height:52px;flex-shrink:0}
+.gp-ring-svg{width:52px;height:52px}
+.gp-ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#50c878;line-height:1}
+.gp-ring-lbl{font-size:8px;color:rgba(255,255,255,0.3);margin-top:1px}
+.gp-score-desc{flex:1}
+.gp-score-grade{font-size:16px;font-weight:700;color:#50c878;line-height:1}
+.gp-score-name{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px}
+.gp-score-sub{font-size:9px;color:rgba(255,255,255,0.25);margin-top:3px;line-height:1.4}
+.gp-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+.gp-card{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07);border-radius:6px;padding:5px 7px}
+.gp-card.warn{border-color:rgba(255,165,0,0.3);background:rgba(255,165,0,0.04)}
+.gp-card.danger{border-color:rgba(239,83,80,0.4);background:rgba(239,83,80,0.06)}
+.gp-card.ok{border-color:rgba(80,200,120,0.3);background:rgba(80,200,120,0.04)}
+.gp-clabel{font-size:9px;color:rgba(255,255,255,0.3);margin-bottom:2px}
+.gp-cval{font-size:13px;font-weight:600;color:#50c878;line-height:1}
+.gp-cunit{font-size:8px;color:rgba(255,255,255,0.25);margin-left:2px}
+.gp-csub{font-size:8px;color:rgba(255,255,255,0.3);margin-top:2px}
+.gp-sep{border:none;border-top:0.5px solid rgba(255,255,255,0.05);margin:5px 0}
+.gp-sec-title{font-size:9px;color:rgba(80,200,120,0.55);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+/* Comfort heatmap canvas */
+#comfort-canvas{display:block;border-radius:5px;margin:4px 0}
+.gp-legend{display:flex;gap:3px;align-items:center;font-size:8px;color:rgba(255,255,255,0.25);flex-wrap:wrap;margin-bottom:5px}
+.gp-leg-swatch{width:12px;height:8px;border-radius:2px;display:inline-block}
+/* ABL profile canvas */
+#abl-canvas{display:block;margin:4px 0}
+/* Natural ventilation bar */
+.gp-ach-wrap{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;margin-top:3px;overflow:hidden}
+.gp-ach-fill{height:100%;border-radius:3px;transition:width .5s}
+/* Criteria table */
+.gp-table{width:100%;border-collapse:collapse;font-size:9px;margin-top:4px}
+.gp-table th{color:rgba(255,255,255,0.25);font-weight:400;text-align:left;padding:2px 3px;border-bottom:0.5px solid rgba(255,255,255,0.06)}
+.gp-table td{color:rgba(255,255,255,0.45);padding:2px 3px;border-bottom:0.5px solid rgba(255,255,255,0.04)}
+.gp-table .td-val{color:#7fb3f5;font-weight:600}
+.gp-table .td-ok{color:#50c878}
+.gp-table .td-warn{color:rgba(255,165,0,0.8)}
+.gp-table .td-danger{color:#ef5350}
+/* Tooltip for comfort zones */
+#comfort-tip{position:absolute;display:none;background:rgba(4,14,8,0.95);border:0.5px solid rgba(80,200,120,0.4);border-radius:6px;padding:5px 8px;font-size:10px;color:rgba(255,255,255,0.6);pointer-events:none;z-index:30}
+#comfort-tip.show{display:block}
+/* ===== SOLAR PANEL ===== */
+#solar-panel{position:absolute;top:44px;left:10px;width:240px;background:rgba(14,10,4,0.95);border:0.5px solid rgba(240,192,64,0.3);border-radius:10px;padding:9px 11px;display:none;z-index:21;max-height:540px;overflow-y:auto}
+#solar-panel.show{display:block}
+#solar-panel::-webkit-scrollbar{width:3px}#solar-panel::-webkit-scrollbar-thumb{background:rgba(240,192,64,0.15);border-radius:2px}
+.sp-title{font-size:10px;color:rgba(240,192,64,0.8);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+.sp-card{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07);border-radius:6px;padding:5px 7px}
+.sp-clabel{font-size:9px;color:rgba(255,255,255,0.3);margin-bottom:2px}
+.sp-cval{font-size:13px;font-weight:600;color:#f0c040;line-height:1}
+.sp-cunit{font-size:8px;color:rgba(255,255,255,0.25);margin-left:2px}
+.sp-sep{border:none;border-top:0.5px solid rgba(255,255,255,0.06);margin:5px 0}
+.sp-sec-title{font-size:9px;color:rgba(240,192,64,0.55);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.sp-preset{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.sp-pbtn{padding:3px 8px;border:0.5px solid rgba(240,192,64,0.25);border-radius:10px;font-size:9px;color:rgba(240,192,64,0.6);cursor:pointer;background:rgba(240,192,64,0.05)}
+.sp-pbtn:hover,.sp-pbtn.active{background:rgba(240,192,64,0.15);border-color:rgba(240,192,64,0.5);color:#f0c040}
+.sp-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.sp-lbl{font-size:10px;color:rgba(255,255,255,0.4);min-width:40px}
+.sp-mode{display:flex;gap:4px;margin:5px 0}
+.sp-mtag{padding:3px 7px;border:0.5px solid rgba(255,255,255,0.12);border-radius:10px;font-size:9px;color:rgba(255,255,255,0.4);cursor:pointer}
+.sp-mtag.on{border-color:#f0c040;color:#f0c040;background:rgba(240,192,64,0.1)}
+/* ===== ENERGY PANEL ===== */
+#energy-panel{position:absolute;top:44px;right:220px;width:260px;background:rgba(4,14,8,0.95);border:0.5px solid rgba(64,192,128,0.3);border-radius:10px;padding:9px 11px;display:none;z-index:21;max-height:540px;overflow-y:auto}
+#energy-panel.show{display:block}
+#energy-panel::-webkit-scrollbar{width:3px}#energy-panel::-webkit-scrollbar-thumb{background:rgba(64,192,128,0.15);border-radius:2px}
+.ep-title{font-size:10px;color:rgba(64,192,128,0.8);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+.ep-card{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07);border-radius:6px;padding:5px 7px}
+.ep-card.cool{border-color:rgba(100,180,245,0.3);background:rgba(100,180,245,0.04)}
+.ep-card.heat{border-color:rgba(239,140,80,0.3);background:rgba(239,140,80,0.04)}
+.ep-card.gain{border-color:rgba(240,192,64,0.3);background:rgba(240,192,64,0.04)}
+.ep-card.save{border-color:rgba(80,200,120,0.3);background:rgba(80,200,120,0.04)}
+.ep-clabel{font-size:9px;color:rgba(255,255,255,0.3);margin-bottom:2px}
+.ep-cval{font-size:14px;font-weight:600;color:#40c080;line-height:1}
+.ep-cunit{font-size:8px;color:rgba(255,255,255,0.25);margin-left:2px}
+.ep-csub{font-size:8px;color:rgba(255,255,255,0.3);margin-top:2px}
+.ep-sep{border:none;border-top:0.5px solid rgba(255,255,255,0.06);margin:5px 0}
+.ep-sec-title{font-size:9px;color:rgba(64,192,128,0.55);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.ep-bar-wrap{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;margin-top:4px;overflow:hidden;display:flex}
+.ep-bar-seg{height:100%;transition:width .5s}
+#energy-month-canvas{display:block;margin:4px 0}
+/* ===== MAP PANEL ===== */
+#map-panel{position:absolute;bottom:30px;left:180px;width:340px;background:rgba(6,6,18,0.96);border:0.5px solid rgba(127,179,245,0.35);border-radius:10px;padding:8px;display:none;z-index:25}
+#map-panel.show{display:block}
+#map-container{width:100%;height:260px;border-radius:8px;overflow:hidden;border:0.5px solid rgba(255,255,255,0.08)}
+#map-container .leaflet-control-attribution{font-size:7px!important;background:rgba(0,0,0,0.5)!important;color:rgba(255,255,255,0.4)!important}
+#map-container .leaflet-control-attribution a{color:rgba(127,179,245,0.6)!important}
+.map-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.map-title{font-size:10px;color:rgba(127,179,245,0.7);text-transform:uppercase;letter-spacing:.06em}
+.map-coord{font-size:10px;color:#7fb3f5}
+.map-info{font-size:8px;color:rgba(255,255,255,0.3);margin-top:4px;line-height:1.5}
+.map-station{color:#7fb3f5}
+.map-gps-btn{padding:3px 8px;background:rgba(127,179,245,0.1);border:0.5px solid rgba(127,179,245,0.3);color:#7fb3f5;border-radius:5px;font-size:9px;cursor:pointer}
+.map-gps-btn:hover{background:rgba(127,179,245,0.2)}
+</style>
+
+<div id="W">
+  <canvas id="C"></canvas>
+
+  <!-- Weather badge -->
+  <div id="wbadge">
+    <div class="wb-loc" id="wb-loc">⌛ 載入中...</div>
+    <div class="wb-row">風速 <span class="wb-val" id="wb-spd">—</span> &nbsp;陣風 <span class="wb-val" id="wb-gust">—</span></div>
+    <div class="wb-row">風向 <span class="wb-val" id="wb-dir">—</span> &nbsp;高度 <span class="wb-val" id="wb-alt">10m</span></div>
+    <div class="wb-row">溫度 <span class="wb-val" id="wb-temp">—</span> &nbsp;壓力 <span class="wb-val" id="wb-pres">—</span></div>
+    <div class="wb-row" style="margin-top:4px;font-size:10px;color:rgba(255,255,255,0.25)">來源: <span id="wb-src">Open-Meteo</span> ⚠ 非設計風速</div>
+    <!-- Manual fallback, shown when API fails -->
+    <div id="manual-override" style="display:none;margin-top:6px;border-top:0.5px solid rgba(255,255,255,0.08);padding-top:6px">
+      <div style="font-size:10px;color:rgba(255,165,0,0.7);margin-bottom:4px">▶ 手動設定風速</div>
+      <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px">
+        <span style="font-size:10px;color:rgba(255,255,255,0.4);min-width:54px">風速 km/h</span>
+        <input type="number" id="m-wind-spd" value="18" min="0" max="120" step="1"
+          style="width:52px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.18);color:#ddd;border-radius:4px;font-size:11px;padding:2px 5px">
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px">
+        <span style="font-size:10px;color:rgba(255,255,255,0.4);min-width:54px">風向 °</span>
+        <input type="number" id="m-wind-dir" value="270" min="0" max="359" step="5"
+          style="width:52px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.18);color:#ddd;border-radius:4px;font-size:11px;padding:2px 5px">
+      </div>
+      <div onclick="applyManualWind()"
+        style="font-size:10px;color:#7fb3f5;background:rgba(127,179,245,0.1);border:0.5px solid rgba(127,179,245,0.3);border-radius:5px;padding:3px 0;text-align:center;cursor:pointer">
+        ✓ 套用
+      </div>
+    </div>
+  </div>
+
+  <!-- Pressure / speed colorbar -->
+  <div id="pbar">
+    <div class="pb-label">粒子速度 · 橘=衝擊堆積 · 藍=尾流分離</div>
+    <div class="pb-grad"></div>
+    <div class="pb-ticks"><span>低/堆積</span><span>中</span><span>高</span><span>尾流</span></div>
+  </div>
+
+  <!-- Vortex indicator -->
+  <div style="position:absolute;bottom:38px;left:10px;width:160px">
+    <div class="pb-label">尾流渦流強度 <span id="vortex-pct" style="color:#7fb3f5">0%</span></div>
+    <div id="vortex-bar"><div id="vortex-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="status">拖曳旋轉 · 滾輪縮放 · 橘=高壓衝擊 · 藍=尾流低壓</div>
+
+  <!-- Tool buttons row -->
+  <div id="tool-btns">
+    <div class="tool-btn" id="btn-windrose" title="風玫瑰圖">🌹 風玫瑰</div>
+    <div class="tool-btn" id="btn-power" title="風機功率估算">⚡ 功率</div>
+    <div class="tool-btn" id="btn-hist" title="風速歷史">📈 歷史</div>
+    <div class="tool-btn" id="btn-probe" title="點擊探針">📍 探針</div>
+    <div class="tool-btn" id="btn-slice" title="切面瀏覽">✂ 切面</div>
+    <div class="tool-btn" id="btn-bldgclick" title="點擊建築查詢風壓">🏢 建築</div>
+    <div class="tool-btn" id="btn-screenshot" title="截圖下載">📷 截圖</div>
+    <div class="tool-btn" id="btn-sustain" title="永續報告指標">🌱 永續</div>
+    <div class="tool-btn" id="btn-green" title="綠建築風環境分析">🏗 綠評估</div>
+    <div class="tool-btn" id="btn-solar" title="太陽日照分析">☀ 日照</div>
+    <div class="tool-btn" id="btn-energy" title="HVAC能源模擬">🔋 能源</div>
+    <div class="tool-btn" id="btn-map" title="地圖定位">🗺 地圖</div>
+  </div>
+
+  <!-- Comfort zone tooltip -->
+  <div id="comfort-tip"></div>
+
+  <!-- GREEN BUILDING ANALYSIS PANEL -->
+  <div id="green-panel">
+    <div class="gp-title">
+      <span>🏗 綠建築風環境評估 <span style="font-size:8px;color:rgba(80,200,120,0.5)">v9-FIXED</span></span>
+      <span id="gp-update" style="font-size:8px;color:rgba(255,255,255,0.2)">即時</span>
+    </div>
+
+    <!-- [v9 Fix] Terrain & Scale Config -->
+    <div style="background:rgba(80,200,120,0.06);border:0.5px solid rgba(80,200,120,0.2);border-radius:6px;padding:6px 8px;margin-bottom:6px">
+      <div style="font-size:9px;color:rgba(80,200,120,0.7);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">場址參數設定</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-bottom:4px">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);min-width:50px">地況分類</span>
+        <select id="terrain-sel" style="background:rgba(255,255,255,0.06);border:0.5px solid rgba(80,200,120,0.3);color:#ccc;border-radius:4px;font-size:10px;padding:2px 5px;flex:1" onchange="setTerrain(this.value);updateGreenPanel()">
+          <option value="A">A類 — 沿海開闊 (α=0.12)</option>
+          <option value="B">B類 — 郊區農地 (α=0.16)</option>
+          <option value="C" selected>C類 — 市區 (α=0.22)</option>
+          <option value="D">D類 — 密集市區 (α=0.30)</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);min-width:50px">比例尺</span>
+        <select id="scale-sel" style="background:rgba(255,255,255,0.06);border:0.5px solid rgba(80,200,120,0.3);color:#ccc;border-radius:4px;font-size:10px;padding:2px 5px;flex:1" onchange="onScaleChange(this.value)">
+          <option value="3">1單位 = 3m (小型建物)</option>
+          <option value="5" selected>1單位 = 5m (6層住宅)</option>
+          <option value="8">1單位 = 8m (辦公大樓)</option>
+          <option value="12">1單位 = 12m (高層建築)</option>
+        </select>
+      </div>
+      <div style="margin-top:4px;font-size:8px;color:rgba(255,255,255,0.25)" id="scale-info">場域約 130m × 130m；size=2 建物 ≈ 11m寬 × 22m高</div>
+    </div>
+    <div class="gp-score-ring">
+      <div class="gp-ring-wrap">
+        <svg class="gp-ring-svg" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+          <circle id="gp-ring-arc" cx="26" cy="26" r="21" fill="none" stroke="#50c878" stroke-width="5"
+            stroke-dasharray="132" stroke-dashoffset="132" stroke-linecap="round"
+            transform="rotate(-90 26 26)" style="transition:stroke-dashoffset 0.8s,stroke 0.5s"/>
+        </svg>
+        <div class="gp-ring-num"><span id="gp-score-num">—</span><span class="gp-ring-lbl">分</span></div>
+      </div>
+      <div class="gp-score-desc">
+        <div class="gp-score-grade" id="gp-grade">—</div>
+        <div class="gp-score-name" id="gp-grade-name">計算中...</div>
+        <div class="gp-score-sub" id="gp-grade-sub">依 EEWH 綠建築風環境指標</div>
+      </div>
+    </div>
+
+    <!-- Key Metrics Grid -->
+    <div class="gp-grid">
+      <div class="gp-card" id="gpc-ped">
+        <div class="gp-clabel">行人層風速</div>
+        <div><span class="gp-cval" id="gp-ped-spd">—</span><span class="gp-cunit">m/s</span></div>
+        <div class="gp-csub" id="gp-ped-judge">—</div>
+      </div>
+      <div class="gp-card" id="gpc-ach">
+        <div class="gp-clabel">自然換氣 ACH</div>
+        <div><span class="gp-cval" id="gp-ach">—</span><span class="gp-cunit">次/h</span></div>
+        <div class="gp-ach-wrap"><div class="gp-ach-fill" id="gp-ach-fill" style="width:0%;background:linear-gradient(to right,#50c878,#7fb3f5)"></div></div>
+      </div>
+      <div class="gp-card" id="gpc-pres">
+        <div class="gp-clabel">迎風壓差</div>
+        <div><span class="gp-cval" id="gp-pres">—</span><span class="gp-cunit">Pa</span></div>
+        <div class="gp-csub" id="gp-pres-sub">—</div>
+      </div>
+      <div class="gp-card" id="gpc-turb">
+        <div class="gp-clabel">行人層亂流</div>
+        <div><span class="gp-cval" id="gp-turb">—</span><span class="gp-cunit">TI%</span></div>
+        <div class="gp-csub" id="gp-turb-sub">—</div>
+      </div>
+    </div>
+
+    <!-- Pedestrian Comfort Heatmap -->
+    <hr class="gp-sep">
+    <div class="gp-sec-title">行人風舒適度熱區圖（地面層）</div>
+    <div class="gp-legend">
+      <span class="gp-leg-swatch" style="background:#1a3a6e"></span>微風舒適
+      <span class="gp-leg-swatch" style="background:#50c878;margin-left:4px"></span>適宜
+      <span class="gp-leg-swatch" style="background:#ffb74d;margin-left:4px"></span>不適
+      <span class="gp-leg-swatch" style="background:#ef5350;margin-left:4px"></span>危險
+    </div>
+    <canvas id="comfort-canvas" width="208" height="110"></canvas>
+
+    <!-- Lawson Criteria Table -->
+    <hr class="gp-sep">
+    <div class="gp-sec-title">Lawson 行人風舒適度標準</div>
+    <table class="gp-table">
+      <tr><th>區域</th><th>風速</th><th>標準</th><th>評級</th></tr>
+      <tbody id="gp-lawson-body"></tbody>
+    </table>
+
+    <!-- ABL Wind Profile -->
+    <hr class="gp-sep">
+    <div class="gp-sec-title">大氣邊界層風速剖面（ABL）<span style="color:rgba(80,200,120,0.6);font-size:8px;margin-left:4px">✓ 已耦合入流</span></div>
+    <canvas id="abl-canvas" width="208" height="90"></canvas>
+
+    <!-- Natural Ventilation Potential -->
+    <hr class="gp-sep">
+    <div class="gp-sec-title">自然通風潛力</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">
+      <div class="gp-card">
+        <div class="gp-clabel">通風效率</div>
+        <div><span class="gp-cval" id="gp-vent-eff">—</span><span class="gp-cunit">%</span></div>
+      </div>
+      <div class="gp-card">
+        <div class="gp-clabel">CO₂ 減排</div>
+        <div><span class="gp-cval" id="gp-co2">—</span><span class="gp-cunit">t/yr</span></div>
+      </div>
+      <div class="gp-card">
+        <div class="gp-clabel">節能潛力</div>
+        <div><span class="gp-cval" id="gp-energy">—</span><span class="gp-cunit">kWh/yr</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:6px;font-size:8px;color:rgba(255,255,255,0.18);line-height:1.5">
+      評估依據：EEWH綠建築評估系統 · Lawson行人風舒適標準 · ISO 7730熱舒適 · CNS 14621自然換氣
+    </div>
+
+    <!-- [v8] AI Design Suggestions -->
+    <hr class="gp-sep">
+    <div class="gp-sec-title">💡 設計建議</div>
+    <div id="gp-suggestions" style="font-size:8.5px;color:rgba(255,255,255,0.45);line-height:1.7;"></div>
+
+    <!-- [v9 Fix] Model Limitations Disclaimer Panel -->
+    <hr class="gp-sep">
+    <div style="background:rgba(255,165,0,0.07);border:0.5px solid rgba(255,165,0,0.3);border-radius:6px;padding:7px 9px;margin-top:2px">
+      <div style="font-size:9px;color:rgba(255,165,0,0.85);font-weight:600;margin-bottom:4px">⚠ 模型規格說明（v9-FIXED）</div>
+      <div style="font-size:8px;color:rgba(255,255,255,0.35);line-height:1.6">
+        <b style="color:rgba(100,220,130,0.7)">已修正項目（v9）：</b><br>
+        · ✓ 壓力單位：格子壓→物理Pa（乘以 ρV²×1.25）<br>
+        · ✓ ABL剖面：對數律→冪次律（CNS 15012，α依地況）<br>
+        · ✓ ACH公式：開窗率1%（保守），上限30次/hr<br>
+        · ✓ EEWH評分：改用面積分率法（符合BC2023條文）<br>
+        · ✓ 節能計算：ASHRAE 80W/m²，COP=3.5，1260hr/yr<br>
+        · ✓ CO₂因子：台電2024 = 0.494 kgCO₂e/kWh<br>
+        · ✓ 建築尺度：SCENE_SCALE_M可調，預設5m/單位<br>
+        · 分數誤差估計：<span id="gp-uncertainty" style="color:#ffb74d">±—%</span>（SOR收斂殘差）<br>
+        <b style="color:rgba(255,165,0,0.6)">仍為2D多層近似——正式送審須完整3D RANS-CFD報告</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLAR ANALYSIS PANEL -->
+  <div id="solar-panel">
+    <div class="sp-title"><span>☀ 太陽日照分析 <span style="font-size:8px;color:rgba(240,192,64,0.5)">v1.0</span></span><span id="sp-update" style="font-size:8px;color:rgba(255,255,255,0.2)">即時</span></div>
+    <div class="sp-sec-title">日期與時間</div>
+    <div class="sp-row"><span class="sp-lbl">日期</span><input type="date" id="sp-date" style="flex:1;background:rgba(255,255,255,0.06);border:0.5px solid rgba(240,192,64,0.2);color:#ddd;border-radius:5px;font-size:10px;padding:3px 5px"></div>
+    <div class="sp-row"><span class="sp-lbl">時間</span><input type="range" id="sp-time" min="0" max="1439" step="1" value="720" style="flex:1;accent-color:#f0c040"><span class="val" id="sp-time-val" style="color:#f0c040;min-width:38px">12:00</span></div>
+    <div class="sp-row"><span class="sp-lbl">即時</span><label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="sp-realtime" checked style="accent-color:#f0c040"><span style="font-size:9px;color:rgba(255,255,255,0.4)">自動跟隨系統時間</span></label></div>
+    <div class="sp-preset">
+      <div class="sp-pbtn" data-date="solstice-summer">夏至</div>
+      <div class="sp-pbtn" data-date="solstice-winter">冬至</div>
+      <div class="sp-pbtn" data-date="equinox-spring">春分</div>
+      <div class="sp-pbtn" data-date="equinox-autumn">秋分</div>
+    </div>
+    <hr class="sp-sep">
+    <div class="sp-grid">
+      <div class="sp-card"><div class="sp-clabel">太陽仰角</div><div><span class="sp-cval" id="sp-altitude">—</span><span class="sp-cunit">°</span></div></div>
+      <div class="sp-card"><div class="sp-clabel">太陽方位</div><div><span class="sp-cval" id="sp-azimuth">—</span><span class="sp-cunit">°</span></div></div>
+      <div class="sp-card"><div class="sp-clabel">直射輻射</div><div><span class="sp-cval" id="sp-dni">—</span><span class="sp-cunit">W/m²</span></div></div>
+      <div class="sp-card"><div class="sp-clabel">日照時數</div><div><span class="sp-cval" id="sp-hours">—</span><span class="sp-cunit">hr</span></div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px">
+      <span>日出 <span id="sp-sunrise" style="color:#f0c040">—</span></span>
+      <span>日落 <span id="sp-sunset" style="color:#f0c040">—</span></span>
+    </div>
+    <hr class="sp-sep">
+    <div class="sp-sec-title">太陽軌跡圖</div>
+    <canvas id="sun-arc-canvas" width="218" height="80" style="display:block;margin:2px 0"></canvas>
+    <hr class="sp-sep">
+    <div class="sp-sec-title">建築表面顯示</div>
+    <div class="sp-mode">
+      <div class="sp-mtag on" data-mode="wind">🌬 風壓</div>
+      <div class="sp-mtag" data-mode="solar">☀ 日照</div>
+      <div class="sp-mtag" data-mode="mixed">🔀 混合</div>
+    </div>
+    <div class="sp-row" style="margin-top:4px"><label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="sp-shadow" style="accent-color:#f0c040"><span style="font-size:9px;color:rgba(255,255,255,0.4)">地面陰影分析</span></label></div>
+    <div style="margin-top:6px;font-size:8px;color:rgba(255,255,255,0.15);line-height:1.4">太陽位置: Spencer 1971 SPA · Clear-sky DNI: Ineichen-Perez 簡化 · 陰影: ray-march 遮擋分析</div>
+  </div>
+
+  <!-- Wind Rose -->
+  <div id="windrose-wrap">
+    <canvas id="windrose-canvas" width="130" height="130"></canvas>
+  </div>
+
+  <!-- Power Panel -->
+  <div id="power-panel">
+    <div class="pw-title">🌬 風機功率估算</div>
+    <div class="pw-val" id="pw-kw">—</div>
+    <div class="pw-sub" id="pw-sub">額定 2MW 風機</div>
+    <div class="pw-bar-wrap"><div class="pw-bar-fill" id="pw-fill" style="width:0%"></div></div>
+    <div class="pw-sub" style="margin-top:4px">效能 <span id="pw-eff" style="color:#7fb3f5">0%</span> · Cp <span id="pw-cp" style="color:#7fb3f5">0.00</span></div>
+  </div>
+
+  <!-- History Chart -->
+  <div id="hist-panel">
+    <div class="pw-title">風速歷史（最近 60s）</div>
+    <canvas id="hist-canvas" width="200" height="55"></canvas>
+  </div>
+
+  <!-- Sustainability Report Panel -->
+  <div id="sustain-panel">
+    <div class="su-title">
+      <span>🌱 永續報告指標</span>
+      <span id="su-sample-cnt" style="color:rgba(255,255,255,0.2);font-size:9px">累積 0 筆</span>
+    </div>
+    <div class="su-grid">
+      <div class="su-card">
+        <div class="su-label">平均風速</div>
+        <div><span class="su-val" id="su-mean">—</span><span class="su-unit">m/s</span></div>
+      </div>
+      <div class="su-card">
+        <div class="su-label">風速標準差</div>
+        <div><span class="su-val" id="su-std">—</span><span class="su-unit">m/s</span></div>
+      </div>
+      <div class="su-card">
+        <div class="su-label">亂流強度 TI</div>
+        <div><span class="su-val" id="su-ti">—</span><span class="su-unit">%</span></div>
+        <div id="su-ti-iec" class="su-warn">—</div>
+      </div>
+      <div class="su-card">
+        <div class="su-label">容量因子 CF</div>
+        <div><span class="su-val" id="su-cf">—</span><span class="su-unit">%</span></div>
+      </div>
+      <div class="su-card" style="grid-column:span 2">
+        <div class="su-label">年估算發電量 AEP</div>
+        <div><span class="su-val" id="su-aep" style="font-size:18px">—</span><span class="su-unit">MWh / 年</span></div>
+        <div id="su-aep-sub" style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:2px">基於當前風速分布外推</div>
+      </div>
+    </div>
+    <hr class="su-sep">
+    <div class="su-title" style="margin-bottom:4px">Weibull 風速分布</div>
+    <canvas id="weibull-canvas" width="240" height="70"></canvas>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.25);margin-top:2px">
+      <span>k = <span id="su-k" style="color:rgba(127,179,245,0.7)">—</span></span>
+      <span>λ = <span id="su-lam" style="color:rgba(127,179,245,0.7)">—</span> m/s</span>
+      <span>P50 = <span id="su-p50" style="color:rgba(127,179,245,0.7)">—</span> m/s</span>
+    </div>
+    <hr class="su-sep">
+    <div class="su-export">
+      <div class="su-btn" id="su-btn-csv">⬇ CSV 匯出</div>
+      <div class="su-btn" id="su-btn-reset">↺ 重置統計</div>
+    </div>
+  </div>
+
+  <!-- ENERGY SIMULATION PANEL -->
+  <div id="energy-panel">
+    <div class="ep-title"><span>🔋 HVAC 能源模擬</span><span id="ep-update" style="font-size:8px;color:rgba(255,255,255,0.2)">即時</span></div>
+    <div class="ep-grid">
+      <div class="ep-card cool"><div class="ep-clabel">冷房負荷</div><div><span class="ep-cval" id="ep-cool" style="color:#64b4f5">—</span><span class="ep-cunit">kW</span></div><div class="ep-csub" id="ep-cool-sub">—</div></div>
+      <div class="ep-card heat"><div class="ep-clabel">暖房負荷</div><div><span class="ep-cval" id="ep-heat" style="color:#ef8c50">—</span><span class="ep-cunit">kW</span></div><div class="ep-csub" id="ep-heat-sub">—</div></div>
+      <div class="ep-card gain"><div class="ep-clabel">太陽得熱</div><div><span class="ep-cval" id="ep-solar" style="color:#f0c040">—</span><span class="ep-cunit">kW</span></div><div class="ep-csub" id="ep-solar-sub">—</div></div>
+      <div class="ep-card save"><div class="ep-clabel">通風冷卻</div><div><span class="ep-cval" id="ep-vent" style="color:#50c878">—</span><span class="ep-cunit">kW</span></div><div class="ep-csub" id="ep-vent-sub">—</div></div>
+    </div>
+    <hr class="ep-sep">
+    <div class="ep-sec-title">能耗組成</div>
+    <div class="ep-bar-wrap" id="ep-bar">
+      <div class="ep-bar-seg" id="ep-bar-solar" style="background:#f0c040;width:0%"></div>
+      <div class="ep-bar-seg" id="ep-bar-cond" style="background:#ef8c50;width:0%"></div>
+      <div class="ep-bar-seg" id="ep-bar-internal" style="background:#b07050;width:0%"></div>
+      <div class="ep-bar-seg" id="ep-bar-vent" style="background:#50c878;width:0%"></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:8px;color:rgba(255,255,255,0.25);margin-top:3px">
+      <span><span style="display:inline-block;width:8px;height:6px;background:#f0c040;border-radius:1px"></span> 日照</span>
+      <span><span style="display:inline-block;width:8px;height:6px;background:#ef8c50;border-radius:1px"></span> 傳導</span>
+      <span><span style="display:inline-block;width:8px;height:6px;background:#b07050;border-radius:1px"></span> 內部</span>
+      <span><span style="display:inline-block;width:8px;height:6px;background:#50c878;border-radius:1px"></span> 通風(減)</span>
+    </div>
+    <hr class="ep-sep">
+    <div class="ep-sec-title">自然通風節能效果</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <div style="font-size:22px;font-weight:700;color:#50c878" id="ep-save-pct">—%</div>
+      <div style="font-size:9px;color:rgba(255,255,255,0.3);line-height:1.4">相較全機械空調<br>節省 <span id="ep-save-kwh" style="color:#50c878">—</span> kW 電力</div>
+    </div>
+    <hr class="ep-sep">
+    <div class="ep-sec-title">月度能耗推估</div>
+    <canvas id="energy-month-canvas" width="238" height="80"></canvas>
+    <hr class="ep-sep">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">
+      <div class="ep-card"><div class="ep-clabel">年用電</div><div><span class="ep-cval" id="ep-annual-kwh" style="font-size:11px">—</span><span class="ep-cunit">MWh/yr</span></div></div>
+      <div class="ep-card"><div class="ep-clabel">年節電</div><div><span class="ep-cval" id="ep-annual-save" style="font-size:11px">—</span><span class="ep-cunit">MWh/yr</span></div></div>
+      <div class="ep-card"><div class="ep-clabel">CO₂ 減排</div><div><span class="ep-cval" id="ep-annual-co2" style="font-size:11px">—</span><span class="ep-cunit">t/yr</span></div></div>
+    </div>
+    <div style="margin-top:6px;font-size:8px;color:rgba(255,255,255,0.15);line-height:1.4">HVAC 模型: ASHRAE 90.1 簡化 · U-value: CNS 15021 · SHGC=0.25 (Low-E) · COP=3.5 冷/3.0 暖 · 基線: 全空調無自然通風</div>
+  </div>
+
+  <!-- Probe Info -->
+  <div id="probe-info">
+    <div class="pr-row">位置 <span class="pr-val" id="pr-pos">—</span></div>
+    <div class="pr-row">速度 <span class="pr-val" id="pr-spd">—</span></div>
+    <div class="pr-row">渦流 <span class="pr-val" id="pr-vort">—</span></div>
+  </div>
+
+  <!-- Slice Plane Panel -->
+  <div id="slice-panel">
+    <div class="slice-label">高度</div>
+    <div id="slice-y-val">0m</div>
+    <div id="slice-track">
+      <div id="slice-thumb"></div>
+    </div>
+    <div class="slice-label">地面</div>
+  </div>
+
+  <!-- Building Tooltip -->
+  <div id="bldg-tip">
+    <div class="bt-title" id="bt-name">建築風壓</div>
+    <div class="bt-row">迎風面壓力 <span class="bt-val" id="bt-wind">—</span></div>
+    <div class="bt-row">背風壓差 <span class="bt-val" id="bt-lee">—</span></div>
+    <div class="bt-row">局部風速 <span class="bt-val" id="bt-spd">—</span></div>
+    <div class="bt-row">渦流強度 <span class="bt-val" id="bt-vort">—</span></div>
+    <div class="bt-bar"><div class="bt-fill" id="bt-pbar" style="width:0%;background:linear-gradient(to right,#4fc3f7,#ef5350)"></div></div>
+  </div>
+
+  <!-- Y-layer badge -->
+  <div id="ylayer-badge">切面 Y = <span id="ylayer-val">0</span>m</div>
+
+  <!-- MAP PANEL -->
+  <div id="map-panel">
+    <div class="map-hdr">
+      <span class="map-title">🗺 地圖定位</span>
+      <span class="map-coord" id="map-coord">—</span>
+    </div>
+    <div id="map-container"></div>
+    <div class="map-info">
+      點擊地圖選擇位置 · 自動取得風場與太陽數據<br>
+      最近氣象站: <span class="map-station" id="map-station">—</span>
+      <span style="float:right" class="map-gps-btn" id="map-gps-btn">📍 GPS 定位</span>
+    </div>
+  </div>
+
+  <!-- Side panel -->
+  <div id="P">
+    <!-- Location -->
+    <div class="sec">
+      <div class="sh">位置設定</div>
+      <div class="row"><lbl>城市</lbl>
+        <select id="city-sel">
+          <option value="25.04,121.53">台北</option>
+          <option value="22.63,120.30">高雄</option>
+          <option value="24.15,120.67">台中</option>
+          <option value="25.13,121.74">基隆</option>
+          <option value="35.68,139.69">東京</option>
+          <option value="22.27,114.17">香港</option>
+          <option value="1.35,103.82">新加坡</option>
+          <option value="48.85,2.35">巴黎</option>
+          <option value="40.71,-74.01">紐約</option>
+          <option value="custom">自訂...</option>
+        </select>
+      </div>
+      <div class="row" id="custom-row" style="display:none">
+        <lbl>緯,經</lbl>
+        <input type="text" id="custom-coord" placeholder="25.04,121.53" style="flex:1;background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.14);color:#ddd;border-radius:5px;font-size:11px;padding:3px 6px">
+      </div>
+      <div class="row"><lbl>風高</lbl>
+        <select id="alt-sel">
+          <option value="10">10m（地面）</option>
+          <option value="80">80m（風機高）</option>
+          <option value="120">120m（大型風機）</option>
+          <option value="180">180m（山頂）</option>
+        </select>
+      </div>
+      <!-- CWA API Key -->
+      <div style="margin-top:4px;margin-bottom:2px">
+        <div style="font-size:9px;color:rgba(127,179,245,0.5);margin-bottom:3px">
+          🇹🇼 中央氣象署 API Key
+          <a href="https://opendata.cwa.gov.tw/userLogin" target="_blank" style="color:rgba(127,179,245,0.4);text-decoration:none;float:right">申請↗</a>
+        </div>
+        <input type="text" id="cwa-key" placeholder="貼上 API Key（選填）" style="width:100%;background:rgba(255,255,255,0.05);border:0.5px solid rgba(127,179,245,0.2);color:#ccc;border-radius:5px;font-size:10px;padding:4px 7px;outline:none">
+      </div>
+      <div class="row"><lbl>氣象站</lbl>
+        <select id="cwa-station" style="background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.14);color:#ddd;border-radius:5px;font-size:10px;padding:2px 5px;width:100%">
+          <option value="466910">臺北 (466910)</option>
+          <option value="466920">板橋 (466920)</option>
+          <option value="466940">淡水 (466940)</option>
+          <option value="466990">基隆 (466990)</option>
+          <option value="467490">臺中 (467490)</option>
+          <option value="467550">高雄 (467550)</option>
+          <option value="467080">宜蘭 (467080)</option>
+          <option value="467481">花蓮 (467481)</option>
+          <option value="467660">臺東 (467660)</option>
+          <option value="467600">恆春 (467600)</option>
+        </select>
+      </div>
+      <div class="btn" id="btn-fetch">⟳ 取得即時數據</div>
+      <div id="fetch-status" style="font-size:10px;color:rgba(255,255,255,0.3);text-align:center;margin-top:3px;min-height:13px"></div>
+    </div>
+
+    <!-- Wind override -->
+    <div class="sec">
+      <div class="sh">手動微調 <span style="font-size:9px;color:rgba(127,179,245,0.6)">(疊加於真實數據)</span></div>
+      <div class="row"><lbl>亂流</lbl><input type="range" id="s-trb" min="0" max="1.5" step="0.05" value="0.4"><span class="val" id="v-trb">0.40</span></div>
+      <div class="row"><lbl>陣風倍數</lbl><input type="range" id="s-gust" min="1" max="3" step="0.1" value="1.4"><span class="val" id="v-gust">1.4×</span></div>
+      <div class="row"><lbl>粒子數</lbl><input type="range" id="s-cnt" min="500" max="8000" step="500" value="2000"><span class="val" id="v-cnt">2000</span></div>
+      <div class="row"><lbl>尾流長度</lbl><input type="range" id="s-trail" min="0" max="1" step="0.05" value="0.55"><span class="val" id="v-trail">0.55</span></div>
+    </div>
+
+    <!-- Visualization mode -->
+    <div class="sec">
+      <div class="sh">視覺化模式</div>
+      <div id="sl-toggle">
+        <div class="stag on" data-m="particles">粒子流</div>
+        <div class="stag on" data-m="pressure">壓力場</div>
+        <div class="stag on" data-m="vectors">速度箭頭</div>
+        <div class="stag" data-m="streamlines">流線追蹤</div>
+      </div>
+      <div class="row" id="sl-density-row" style="display:none"><lbl>每層條數</lbl><input type="range" id="s-slden" min="1" max="9" step="1" value="5"><span class="val" id="v-slden">5</span></div>
+      <div class="row"><lbl>CFD 層數</lbl>
+        <select id="cfd-layers">
+          <option value="1">1層（快速）</option>
+          <option value="3" selected>3層（標準）</option>
+          <option value="5">5層（精細）</option>
+          <option value="7">7層（詳細）</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Upload model -->
+    <div class="sec">
+      <div class="sh">上傳 3D 模型 <span style="font-size:9px;color:rgba(127,179,245,0.5)">.obj</span></div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:5px">
+        <label id="upload-label" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;background:rgba(127,179,245,0.07);border:0.5px dashed rgba(127,179,245,0.35);border-radius:6px;cursor:pointer;font-size:11px;color:rgba(127,179,245,0.8)">
+          📂 選擇 OBJ 檔案
+          <input type="file" id="obj-file" accept=".obj" style="display:none">
+        </label>
+        <div id="upload-status" style="font-size:10px;color:rgba(255,255,255,0.3);text-align:center;min-height:14px"></div>
+      </div>
+      <div class="row"><lbl>高度(m)</lbl><input type="number" id="obj-h" value="10" min="1" max="200" step="1" style="flex:1;background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.14);color:#ddd;border-radius:5px;font-size:11px;padding:3px 6px"><span class="val" id="v-objh" style="min-width:22px">10m</span></div>
+      <div class="row"><lbl>顏色</lbl>
+        <select id="obj-col">
+          <option value="#1a3a6e">藍灰（玻璃）</option>
+          <option value="#2a4a2a">深綠（植被）</option>
+          <option value="#5a3a1a">棕（磚石）</option>
+          <option value="#3a3a4a">灰紫（混凝土）</option>
+          <option value="#6a2a2a">暗紅（金屬）</option>
+        </select>
+      </div>
+      <div class="btn" id="btn-obj-add" style="opacity:0.4;pointer-events:none">⬆ 加入場景</div>
+    </div>
+
+    <!-- Wind turbine settings -->
+    <div class="sec" id="turbine-sec" style="display:none">
+      <div class="sh">風機參數</div>
+      <div class="row"><lbl>額定功率</lbl>
+        <select id="turbine-rated">
+          <option value="2000">2 MW</option>
+          <option value="3500">3.5 MW</option>
+          <option value="5000">5 MW</option>
+          <option value="8000">8 MW（離岸）</option>
+          <option value="15000">15 MW（超大）</option>
+        </select>
+      </div>
+      <div class="row"><lbl>切入風速</lbl><input type="range" id="t-cutin" min="2" max="5" step="0.5" value="3"><span class="val" id="v-cutin">3m/s</span></div>
+      <div class="row"><lbl>額定風速</lbl><input type="range" id="t-rated" min="8" max="16" step="0.5" value="12"><span class="val" id="v-rated">12m/s</span></div>
+      <div class="row"><lbl>切出風速</lbl><input type="range" id="t-cutout" min="20" max="30" step="1" value="25"><span class="val" id="v-cutout">25m/s</span></div>
+    </div>
+
+    <!-- Add model -->
+    <div class="sec">
+      <div class="sh">新增障礙物</div>
+      <div class="row"><lbl>形狀</lbl>
+        <select id="add-shape">
+          <option value="cube">建築物</option>
+          <option value="cylinder">圓柱/煙囪</option>
+          <option value="sphere">球體</option>
+          <option value="cone">錐形山體</option>
+          <option value="torus">環形</option>
+        </select>
+      </div>
+      <div class="row"><lbl>尺寸</lbl><input type="range" id="add-sz" min="0.5" max="5" step="0.5" value="2"><span class="val" id="v-addsz">2</span></div>
+      <div class="row"><lbl>顏色</lbl>
+        <select id="add-col">
+          <option value="#1a3a6e">藍灰（玻璃）</option>
+          <option value="#2a4a2a">深綠（植被）</option>
+          <option value="#5a3a1a">棕（磚石）</option>
+          <option value="#3a3a4a">灰紫（混凝土）</option>
+          <option value="#6a2a2a">暗紅（金屬）</option>
+        </select>
+      </div>
+      <div class="btn" id="btn-add">＋ 加入場景</div>
+    </div>
+
+    <!-- Model list -->
+    <div class="sec">
+      <div class="sh">場景物件 <span id="mcnt" style="color:#7fb3f5"></span></div>
+      <div class="ml" id="ml"></div>
+    </div>
+
+    <!-- Selected model -->
+    <div class="sec" id="sel-sec" style="display:none">
+      <div class="sh">選中物件</div>
+      <div class="row"><lbl>X</lbl><input type="range" id="m-px" min="-11" max="11" step="0.5" value="0"><span class="val" id="v-px">0</span></div>
+      <div class="row"><lbl>Y</lbl><input type="range" id="m-py" min="-5" max="60" step="0.5" value="0"><span class="val" id="v-py">0</span></div>
+      <div class="row"><lbl>Z</lbl><input type="range" id="m-pz" min="-11" max="11" step="0.5" value="0"><span class="val" id="v-pz">0</span></div>
+      <div class="row"><lbl>旋轉Y</lbl><input type="range" id="m-ry" min="0" max="360" step="5" value="0"><span class="val" id="v-ry">0°</span></div>
+      <div class="row"><lbl>自轉</lbl><input type="range" id="m-spin" min="0" max="2" step="0.05" value="0"><span class="val" id="v-spin">0</span></div>
+      <div class="row"><lbl>移速</lbl><input type="range" id="m-mv" min="0" max="3" step="0.1" value="0"><span class="val" id="v-mv">0</span></div>
+      <div class="row"><lbl>移軸</lbl>
+        <select id="m-maxis"><option value="x">X</option><option value="z">Z</option><option value="xz">圓周</option><option value="y">Y</option></select>
+      </div>
+      <div class="row"><lbl>幅度</lbl><input type="range" id="m-amp" min="1" max="10" step="0.5" value="4"><span class="val" id="v-amp">4</span></div>
+      <div class="btn red" id="btn-del">✕ 刪除</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- OBJLoader inline (minimal parser, no external dep needed) -->
+<script>
+// Minimal OBJ parser — supports v, vt, vn, f (triangles & quads)
+THREE.OBJLoader2=function(){};
+THREE.OBJLoader2.prototype.parse=function(text){
+  const lines=text.split('\n');
+  const vs=[],vns=[],uvs=[];
+  const positions=[],normals=[];
+  lines.forEach(l=>{
+    const p=l.trim().split(/\s+/);
+    if(p[0]==='v') vs.push(parseFloat(p[1]),parseFloat(p[2]),parseFloat(p[3]));
+    else if(p[0]==='vn') vns.push(parseFloat(p[1]),parseFloat(p[2]),parseFloat(p[3]));
+    else if(p[0]==='f'){
+      const idx=p.slice(1).map(s=>s.split('/').map(n=>parseInt(n)||0));
+      // Triangulate polygon (fan)
+      for(let i=1;i<idx.length-1;i++){
+        [0,i,i+1].forEach(j=>{
+          const vi=(idx[j][0]-1)*3;
+          positions.push(vs[vi],vs[vi+1],vs[vi+2]);
+          if(vns.length&&idx[j][2]){const ni=(idx[j][2]-1)*3;normals.push(vns[ni],vns[ni+1],vns[ni+2]);}
+          else normals.push(0,1,0);
+        });
+      }
+    }
+  });
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(positions),3));
+  geo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(normals),3));
+  if(!vns.length) geo.computeVertexNormals();
+  return geo;
+};
+</script>
+<script>
+(function(){
+const wrap=document.getElementById('W'),canvas=document.getElementById('C');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x06060f,1);
+renderer.shadowMap.enabled=true;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x06060f,0.018);
+const camera=new THREE.PerspectiveCamera(52,1,0.1,300);
+const sph={theta:0.75,phi:1.05,r:30};
+
+function updateCam(){
+  camera.position.set(
+    sph.r*Math.sin(sph.phi)*Math.sin(sph.theta),
+    sph.r*Math.cos(sph.phi),
+    sph.r*Math.sin(sph.phi)*Math.cos(sph.theta)
+  );
+  camera.lookAt(0,0,0);
+}
+updateCam();
+
+function resize(){
+  // Bug1 Fix: canvas only covers the non-panel area (exclude 210px side panel)
+  const W=Math.max(1,wrap.clientWidth-210),H=Math.max(1,wrap.clientHeight);
+  renderer.setSize(W,H);
+  camera.aspect=W/H;
+  camera.updateProjectionMatrix();
+}
+resize();
+new ResizeObserver(resize).observe(wrap);
+
+// Lighting
+scene.add(new THREE.AmbientLight(0x223355,1.8));
+const dl=new THREE.DirectionalLight(0x8899cc,0.8);
+dl.position.set(12,20,8);
+scene.add(dl);
+// Ground glow
+const gl2=new THREE.PointLight(0x2244aa,0.6,30);
+gl2.position.set(0,-4,0);
+scene.add(gl2);
+
+// Grid
+const grid=new THREE.GridHelper(28,28,0x1a2233,0x0f1520);
+grid.position.y=-5;
+scene.add(grid);
+
+// ======= REAL WEATHER =======
+let windReal={speed:5,dir:270,gust:8,temp:22,pressure:1013,alt:10};
+let _fetchLat=25.04,_fetchLon=121.53,_fetchAlt=10;
+
+// Parse ISO8601 time string to local hour index matching hourly array
+function isoToHourIdx(isoStr,times){
+  if(!times||!isoStr)return 0;
+  // Match by first 13 chars "YYYY-MM-DDTHH"
+  const prefix=isoStr.slice(0,13);
+  const idx=times.findIndex(t=>t.slice(0,13)===prefix);
+  return idx>=0?idx:0;
+}
+
+async function fetchWeather(lat,lon,alt){
+  _fetchLat=lat;_fetchLon=lon;_fetchAlt=alt;
+  const locEl=document.getElementById('wb-loc');
+  locEl.textContent='⌛ 連接氣象站...';
+
+  // === 優先嘗試中央氣象署 CWA ===
+  const cwaKey=(document.getElementById('cwa-key')?.value||'').trim();
+  const stationId=document.getElementById('cwa-station')?.value||'466910';
+  if(cwaKey){
+    try{
+      const cwaUrl=`https://opendata.cwa.gov.tw/api/v1/rest/datastore/O-A0003-001`+
+        `?Authorization=${cwaKey}&StationId=${stationId}&format=JSON`;
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),8000);
+      const r=await fetch(cwaUrl,{signal:ctrl.signal});
+      clearTimeout(timer);
+      if(!r.ok)throw new Error(`CWA HTTP ${r.status}`);
+      const d=await r.json();
+      const station=d?.records?.Station?.[0];
+      if(!station)throw new Error('CWA 無資料');
+      const obs=station.WeatherElement;
+      const ws=parseFloat(obs.WindSpeed);
+      const wd=parseFloat(obs.WindDirection);
+      const gust=parseFloat(obs.GustInfo?.PeakGustSpeed)||ws*1.4;
+      const temp=parseFloat(obs.AirTemperature)||22;
+      const pres=parseFloat(obs.AirPressure)||1013;
+      if(isNaN(ws))throw new Error('CWA 風速解析失敗');
+      windReal.speed=ws;
+      windReal.dir=isNaN(wd)?270:wd;
+      windReal.gust=gust;
+      windReal.temp=temp;
+      windReal.pressure=pres;
+      windReal.alt=10;
+      // 更新 badge
+      const dirs=['北','東北','東','東南','南','西南','西','西北'];
+      const dirName=dirs[Math.round(windReal.dir/45)%8];
+      locEl.textContent=`${station.StationName||stationId} 氣象署即時`;
+      document.getElementById('wb-spd').textContent=(ws*3.6).toFixed(1)+'km/h';
+      document.getElementById('wb-gust').textContent=(gust*3.6).toFixed(1)+'km/h';
+      document.getElementById('wb-dir').textContent=`${dirName}(${windReal.dir}°)`;
+      document.getElementById('wb-temp').textContent=`${temp}°C`;
+      document.getElementById('wb-pres').textContent=`${pres}hPa`;
+      document.getElementById('wb-alt').textContent='10m';
+      document.getElementById('wb-src').textContent='中央氣象署 O-A0003-001';
+      showManualOverride(false);
+      return; // 成功，不繼續 fallback
+    }catch(e){
+      console.warn('CWA fetch failed, fallback to Open-Meteo:',e.message);
+      locEl.textContent='⌛ CWA失敗，切換備用...';
+    }
+  }
+
+  // === Fallback: Open-Meteo（不需 API Key，免費）===
+  const altParam=alt===10?'wind_speed_10m,wind_direction_10m':`wind_speed_${alt}m,wind_direction_${alt}m`;
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
+    `&current=temperature_2m,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m`+
+    `&hourly=${altParam},wind_gusts_10m`+
+    `&forecast_days=1&timezone=auto`;
+
+  try {
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),8000);
+    const r=await fetch(url,{signal:ctrl.signal});
+    clearTimeout(timer);
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    if(d.error)throw new Error(d.reason||'API error');
+
+    const cur=d.current||{};
+    const hrly=d.hourly||{};
+    const times=hrly.time||[];
+    const curTime=cur.time||new Date().toISOString();
+    const hi=isoToHourIdx(curTime,times);
+
+    let spd_kmh=cur.wind_speed_10m||0;
+    let dir=cur.wind_direction_10m||270;
+    let gust_kmh=cur.wind_gusts_10m||spd_kmh*1.5;
+
+    const hSpdKey=`wind_speed_${alt}m`;
+    const hDirKey=`wind_direction_${alt}m`;
+    if(hrly[hSpdKey]&&hrly[hSpdKey].length>hi){const hspd=hrly[hSpdKey][hi];if(hspd!=null&&hspd>0)spd_kmh=hspd;}
+    if(hrly[hDirKey]&&hrly[hDirKey].length>hi){const hdir=hrly[hDirKey][hi];if(hdir!=null)dir=hdir;}
+    if(hrly['wind_gusts_10m']&&hrly['wind_gusts_10m'].length>hi){const hg=hrly['wind_gusts_10m'][hi];if(hg!=null&&hg>0)gust_kmh=hg;}
+
+    windReal.speed=spd_kmh/3.6;
+    windReal.dir=dir;
+    windReal.gust=gust_kmh/3.6;
+    windReal.temp=cur.temperature_2m??22;
+    windReal.pressure=cur.surface_pressure??1013;
+    windReal.alt=alt;
+    document.getElementById('wb-src').textContent='Open-Meteo（備用）';
+    updateBadge(d.latitude??lat,d.longitude??lon);
+    showManualOverride(false);
+  } catch(e){
+    console.warn('fetchWeather error:',e.message);
+    const reason=e.name==='AbortError'?'連線逾時':
+                 e.message.includes('Failed to fetch')?'網路封鎖（CORS）':
+                 e.message;
+    locEl.textContent=`⚠ 無法取得 (${reason})`;
+    showManualOverride(true);
+  }
+}
+
+// ---- Manual wind override UI (shown when API fails) ----
+function showManualOverride(show){
+  document.getElementById('manual-override').style.display=show?'block':'none';
+}
+function applyManualWind(){
+  const spd=parseFloat(document.getElementById('m-wind-spd').value)||5;
+  const dir=parseFloat(document.getElementById('m-wind-dir').value)||270;
+  windReal.speed=spd/3.6;
+  windReal.dir=dir;
+  windReal.gust=spd*1.3/3.6;
+  const dirs=['北','東北','東','東南','南','西南','西','西北'];
+  document.getElementById('wb-loc').textContent='手動設定風場';
+  document.getElementById('wb-spd').textContent=(spd).toFixed(1)+'km/h';
+  document.getElementById('wb-gust').textContent=(spd*1.3).toFixed(1)+'km/h';
+  document.getElementById('wb-dir').textContent=dirs[Math.round(dir/45)%8]+'('+dir+'°)';
+  document.getElementById('wb-temp').textContent=windReal.temp+'°C';
+  document.getElementById('wb-pres').textContent=windReal.pressure+'hPa';
+  // Bug6 Fix: immediately update wind rose and power panel
+  updateWindRose();
+  updatePowerPanel();
+}
+
+function updateBadge(lat,lon){
+  const spd=(windReal.speed*3.6).toFixed(1);
+  const gust=(windReal.gust*3.6).toFixed(1);
+  const dirs=['北','東北','東','東南','南','西南','西','西北'];
+  const dirName=dirs[Math.round(windReal.dir/45)%8];
+  document.getElementById('wb-spd').textContent=`${spd}km/h`;
+  document.getElementById('wb-gust').textContent=`${gust}km/h`;
+  document.getElementById('wb-dir').textContent=`${dirName}(${windReal.dir}°)`;
+  document.getElementById('wb-temp').textContent=`${windReal.temp}°C`;
+  document.getElementById('wb-pres').textContent=`${windReal.pressure?.toFixed(0)}hPa`;
+  document.getElementById('wb-alt').textContent=`${windReal.alt}m`;
+  // Guess city name from coords
+  const cities={'25.04,121.53':'台北','22.63,120.30':'高雄','24.15,120.67':'台中','25.13,121.74':'基隆','35.68,139.69':'東京','22.27,114.17':'香港','1.35,103.82':'新加坡','48.85,2.35':'巴黎','40.71,-74.01':'紐約'};
+  const key=Object.keys(cities).find(k=>Math.abs(parseFloat(k.split(',')[0])-lat)<0.5&&Math.abs(parseFloat(k.split(',')[1])-lon)<0.5);
+  document.getElementById('wb-loc').textContent=(key?cities[key]:`${lat.toFixed(2)},${lon.toFixed(2)}`)+' 即時風場';
+}
+
+// Fetch on load
+(function(){
+  const sel=document.getElementById('city-sel');
+  const [lat,lon]=sel.value.split(',').map(Number);
+  document.getElementById('wb-loc').textContent='⌛ 連接氣象站...';
+  fetchWeather(lat,lon,10);
+})();
+
+document.getElementById('btn-fetch').addEventListener('click',async()=>{
+  const sel=document.getElementById('city-sel');
+  let lat,lon;
+  if(sel.value==='custom'){
+    const v=document.getElementById('custom-coord').value;
+    [lat,lon]=(v||'25.04,121.53').split(',').map(Number);
+  } else {
+    [lat,lon]=sel.value.split(',').map(Number);
+  }
+  const alt=parseInt(document.getElementById('alt-sel').value);
+  const btn=document.getElementById('btn-fetch');
+  const st=document.getElementById('fetch-status');
+  btn.textContent='⌛ 取得中...';btn.style.opacity='0.6';btn.style.pointerEvents='none';
+  st.textContent='';
+  await fetchWeather(lat,lon,alt);
+  btn.textContent='⟳ 取得即時數據';btn.style.opacity='';btn.style.pointerEvents='';
+  const ok=document.getElementById('wb-spd').textContent!=='—';
+  st.textContent=ok?'✓ 更新成功':'✗ 請使用手動設定';
+  st.style.color=ok?'rgba(100,220,130,0.7)':'rgba(255,165,0,0.7)';
+});
+
+document.getElementById('city-sel').addEventListener('change',e=>{
+  document.getElementById('custom-row').style.display=e.target.value==='custom'?'flex':'none';
+});
+
+// ======= MODELS =======
+const models=[];
+let selectedId=null,uid=0;
+
+function buildGeo(shape,size){
+  switch(shape){
+    case 'cube': return new THREE.BoxGeometry(size*1.1,size*2.2,size*1.1);
+    case 'cylinder': return new THREE.CylinderGeometry(size*0.6,size*0.6,size*2.5,20);
+    case 'sphere': return new THREE.SphereGeometry(size,20,16);
+    case 'cone': return new THREE.ConeGeometry(size*1.2,size*2.5,16);
+    case 'torus': return new THREE.TorusGeometry(size,size*0.32,14,32);
+  }
+}
+const snames={cube:'建築',cylinder:'圓柱',sphere:'球體',cone:'錐山',torus:'環形'};
+
+function addModel(shape,size,colorHex){
+  const col=parseInt(colorHex.replace('#',''),16);
+  const geo=buildGeo(shape,size);
+  const grp=new THREE.Group();
+  grp.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col,transparent:true,opacity:0.78})));
+  grp.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:0.35})));
+  // Edge glow
+  const edges=new THREE.EdgesGeometry(geo);
+  const edgeMesh=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:0x4488cc,transparent:true,opacity:0.25}));
+  grp.add(edgeMesh);
+  scene.add(grp);
+  const id=++uid;
+  const m={id,grp,shape,size,colorHex,px:0,py:0,pz:0,ry:0,spin:0,moveSpeed:0,moveAxis:'x',moveAmp:4,baseX:0,baseY:0,baseZ:0,phase:Math.random()*6.28};
+  models.push(m);
+  renderML();selectModel(id);
+  if(modes.streamlines) rebuildStreamlines();
+}
+
+function removeModel(id){
+  const i=models.findIndex(m=>m.id===id);
+  if(i<0)return;
+  scene.remove(models[i].grp);
+  models.splice(i,1);
+  if(selectedId===id)selectedId=null;
+  renderML();updateSelPanel();
+  if(modes.streamlines) rebuildStreamlines();
+}
+
+function renderML(){
+  const el=document.getElementById('ml');
+  document.getElementById('mcnt').textContent=`(${models.length})`;
+  el.innerHTML=models.length?'':'<div style="font-size:11px;color:rgba(255,255,255,0.22);padding:6px 0;text-align:center">尚無物件</div>';
+  models.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='mi'+(m.id===selectedId?' act':'');
+    d.innerHTML=`<div class="mi-h"><span><span class="dot" style="background:${m.colorHex}"></span><span class="mi-n">${snames[m.shape]}</span></span><span style="font-size:10px;color:rgba(127,179,245,0.7)">${m.size}</span></div><div class="mi-s">(${m.px.toFixed(1)},${m.py.toFixed(1)},${m.pz.toFixed(1)})${m.moveSpeed>0?' ↔':''}</div>`;
+    d.addEventListener('click',()=>selectModel(m.id));
+    el.appendChild(d);
+  });
+}
+
+function selectModel(id){selectedId=id;renderML();updateSelPanel();}
+
+function updateSelPanel(){
+  const sec=document.getElementById('sel-sec');
+  const m=models.find(x=>x.id===selectedId);
+  if(!m){sec.style.display='none';return;}
+  sec.style.display='block';
+  [['m-px','v-px',m.px,''],['m-py','v-py',m.py,''],['m-pz','v-pz',m.pz,''],
+   ['m-ry','v-ry',m.ry,'°'],['m-spin','v-spin',m.spin,''],
+   ['m-mv','v-mv',m.moveSpeed,''],['m-amp','v-amp',m.moveAmp,'']].forEach(([s,v,val,suf])=>{
+    document.getElementById(s).value=val;
+    document.getElementById(v).textContent=parseFloat(val).toFixed(1)+suf;
+  });
+  document.getElementById('m-maxis').value=m.moveAxis;
+}
+
+function bindM(id,vid,key,suf){
+  document.getElementById(id).addEventListener('input',e=>{
+    const m=models.find(x=>x.id===selectedId);if(!m)return;
+    const v=parseFloat(e.target.value);m[key]=v;
+    document.getElementById(vid).textContent=v.toFixed(1)+suf;
+    if(['px','py','pz'].includes(key)){m.baseX=m.px;m.baseY=m.py;m.baseZ=m.pz;}
+    renderML();
+  });
+}
+bindM('m-px','v-px','px','');bindM('m-py','v-py','py','');bindM('m-pz','v-pz','pz','');
+bindM('m-ry','v-ry','ry','°');bindM('m-spin','v-spin','spin','');
+bindM('m-mv','v-mv','moveSpeed','');bindM('m-amp','v-amp','moveAmp','');
+document.getElementById('m-maxis').addEventListener('change',e=>{const m=models.find(x=>x.id===selectedId);if(m)m.moveAxis=e.target.value;});
+document.getElementById('btn-del').addEventListener('click',()=>{if(selectedId!=null)removeModel(selectedId);});
+
+document.getElementById('add-sz').addEventListener('input',e=>document.getElementById('v-addsz').textContent=e.target.value);
+document.getElementById('btn-add').addEventListener('click',()=>{
+  addModel(document.getElementById('add-shape').value,parseFloat(document.getElementById('add-sz').value),document.getElementById('add-col').value);
+});
+
+// ======= OBJ UPLOAD =======
+let pendingObjGeo=null;
+
+document.getElementById('obj-h').addEventListener('input',e=>{
+  document.getElementById('v-objh').textContent=Math.round(parseFloat(e.target.value))+'m';
+});
+
+document.getElementById('obj-file').addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const status=document.getElementById('upload-status');
+  const btn=document.getElementById('btn-obj-add');
+  status.textContent='⌛ 解析中...';
+  status.style.color='rgba(127,179,245,0.6)';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const loader=new THREE.OBJLoader2();
+      const geo=loader.parse(ev.target.result);
+      geo.computeBoundingBox();
+      geo.center(); // center geometry at origin
+      const bb=geo.boundingBox;
+      const sx=bb.max.x-bb.min.x, sy=bb.max.y-bb.min.y, sz=bb.max.z-bb.min.z;
+      const maxDim=Math.max(sx,sy,sz)||1;
+      // Normalize to unit size, actual scale applied on add
+      geo.__normScale=1/maxDim;
+      geo.__dims={x:sx/maxDim, y:sy/maxDim, z:sz/maxDim};
+      pendingObjGeo=geo;
+      status.textContent=`✓ ${file.name} (原始 ${sx.toFixed(1)}×${sy.toFixed(1)}×${sz.toFixed(1)})`;
+      status.style.color='rgba(100,220,130,0.8)';
+      btn.style.opacity='1'; btn.style.pointerEvents='auto';
+      document.getElementById('upload-label').textContent='📂 '+file.name;
+    }catch(err){
+      status.textContent='⚠ 解析失敗：'+err.message;
+      status.style.color='rgba(239,83,80,0.8)';
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('btn-obj-add').addEventListener('click',()=>{
+  if(!pendingObjGeo)return;
+  const targetH=parseFloat(document.getElementById('obj-h').value)||10;
+  const dimY=Math.max(pendingObjGeo.__dims.y,0.01);
+  const scale=targetH/dimY;
+  const colorHex=document.getElementById('obj-col').value;
+  addObjModel(pendingObjGeo,scale,colorHex,targetH);
+});
+
+function addObjModel(geo,scale,colorHex,targetH){
+  const col=parseInt(colorHex.replace('#',''),16);
+  const ns=geo.__normScale*scale;
+
+  // Clone and scale geometry for rendering (units ≈ metres)
+  const renderGeo=geo.clone();
+  renderGeo.scale(ns,ns,ns);
+  renderGeo.computeBoundingBox();
+  renderGeo.computeVertexNormals();
+
+  const grp=new THREE.Group();
+  grp.add(new THREE.Mesh(renderGeo,new THREE.MeshLambertMaterial({color:col,transparent:true,opacity:0.78,side:THREE.DoubleSide})));
+  grp.add(new THREE.Mesh(renderGeo,new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:0.25})));
+  const edges=new THREE.EdgesGeometry(renderGeo);
+  grp.add(new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:0x4488cc,transparent:true,opacity:0.3})));
+  scene.add(grp);
+
+  // ---- Extract triangles from scaled geometry for mesh-based physics ----
+  const posAttr=renderGeo.attributes.position;
+  const normAttr=renderGeo.attributes.normal;
+  const triCount=Math.floor(posAttr.count/3);
+  const meshTris=[];
+  let mnX=Infinity,mnY=Infinity,mnZ=Infinity,mxX=-Infinity,mxY=-Infinity,mxZ=-Infinity;
+  for(let t=0;t<triCount;t++){
+    const i3=t*3;
+    const v0=[posAttr.getX(i3),posAttr.getY(i3),posAttr.getZ(i3)];
+    const v1=[posAttr.getX(i3+1),posAttr.getY(i3+1),posAttr.getZ(i3+1)];
+    const v2=[posAttr.getX(i3+2),posAttr.getY(i3+2),posAttr.getZ(i3+2)];
+    const e1x=v1[0]-v0[0],e1y=v1[1]-v0[1],e1z=v1[2]-v0[2];
+    const e2x=v2[0]-v0[0],e2y=v2[1]-v0[1],e2z=v2[2]-v0[2];
+    let fnx=e1y*e2z-e1z*e2y,fny=e1z*e2x-e1x*e2z,fnz=e1x*e2y-e1y*e2x;
+    const fl=Math.sqrt(fnx*fnx+fny*fny+fnz*fnz)+1e-9;
+    fnx/=fl;fny/=fl;fnz/=fl;
+    meshTris.push({v0,v1,v2,nx:fnx,ny:fny,nz:fnz});
+    for(const v of[v0,v1,v2]){
+      if(v[0]<mnX)mnX=v[0];if(v[0]>mxX)mxX=v[0];
+      if(v[1]<mnY)mnY=v[1];if(v[1]>mxY)mxY=v[1];
+      if(v[2]<mnZ)mnZ=v[2];if(v[2]>mxZ)mxZ=v[2];
+    }
+  }
+  const meshBBox={minX:mnX,minY:mnY,minZ:mnZ,maxX:mxX,maxY:mxY,maxZ:mxZ,
+                  hx:(mxX-mnX)*0.5,hy:(mxY-mnY)*0.5,hz:(mxZ-mnZ)*0.5};
+
+  // Pre-voxelize mesh for O(1) solid-mask lookups
+  const voxelGrid=_voxelizeMesh(meshTris,meshBBox);
+
+  const id=++uid;
+  const baseY=GROUND_Y+meshBBox.hy;
+  const m={
+    id, grp, shape:'mesh', size:scale, colorHex,
+    px:0, py:baseY, pz:0, ry:0, spin:0, moveSpeed:0, moveAxis:'x', moveAmp:4,
+    baseX:0, baseY, baseZ:0, phase:Math.random()*6.28,
+    meshTris, meshBBox, voxelGrid, renderGeo,
+    aabb:{hx:meshBBox.hx,hy:meshBBox.hy,hz:meshBBox.hz}
+  };
+  snames['mesh']=snames['mesh']||'自訂模型';
+  models.push(m);
+  renderML(); selectModel(id);
+  if(modes.streamlines) rebuildStreamlines();
+  const hStr=(mxY-mnY).toFixed(1), wStr=(mxX-mnX).toFixed(1), dStr=(mxZ-mnZ).toFixed(1);
+  document.getElementById('upload-status').textContent=`場景: ${wStr}×${hStr}×${dStr}m  高${hStr}m`;
+  document.getElementById('upload-status').style.color='rgba(100,220,130,0.8)';
+}
+
+// ======= VIZ MODES =======
+const modes={particles:true,pressure:true,vectors:true,streamlines:false};
+document.querySelectorAll('.stag').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const m=el.dataset.m;
+    modes[m]=!modes[m];
+    el.classList.toggle('on',modes[m]);
+    if(m==='streamlines'){
+      rebuildStreamlines();
+      document.getElementById('sl-density-row').style.display=modes[m]?'flex':'none';
+    }
+  });
+});
+document.getElementById('s-slden').addEventListener('input',e=>{
+  document.getElementById('v-slden').textContent=e.target.value;
+  rebuildStreamlines();
+});
+
+// ======= PARTICLES + TRAILS =======
+const BOUND=13;
+const GROUND_Y=-5; // matches grid.position.y
+let positions,colors_arr,particleGeo,particleMat,particleMesh;
+let trailAlpha=0.55,gustMult=1.4,turbScale=0.4;
+
+// Trail system
+const TRAIL_LEN=18; // history steps per particle
+let trailHistX,trailHistY,trailHistZ; // ring buffers
+let trailHead;        // ring buffer head pointer per particle
+let trailColorR,trailColorG,trailColorB; // color at each history point
+let trailLines=[];    // THREE.Line objects (one per particle)
+let trailGeos=[];
+let trailN=0;         // current particle count
+
+function buildParticles(n){
+  // Remove old particle mesh
+  if(particleMesh){scene.remove(particleMesh);particleMesh.geometry.dispose();}
+  // Remove old trail lines
+  trailLines.forEach(l=>{scene.remove(l);l.geometry.dispose();});
+  trailLines=[];trailGeos=[];
+
+  positions=new Float32Array(n*3);
+  colors_arr=new Float32Array(n*3);
+  // Trail ring buffers
+  trailHistX=new Float32Array(n*TRAIL_LEN);
+  trailHistY=new Float32Array(n*TRAIL_LEN);
+  trailHistZ=new Float32Array(n*TRAIL_LEN);
+  trailColorR=new Float32Array(n*TRAIL_LEN);
+  trailColorG=new Float32Array(n*TRAIL_LEN);
+  trailColorB=new Float32Array(n*TRAIL_LEN);
+  trailHead=new Int32Array(n);
+  trailN=n;
+
+  for(let i=0;i<n;i++){
+    const x=(Math.random()-.5)*BOUND*2;
+    const y=(Math.random()-.5)*BOUND*2;
+    const z=(Math.random()-.5)*BOUND*2;
+    positions[i*3]=x;positions[i*3+1]=y;positions[i*3+2]=z;
+    // Init all history to current pos
+    for(let t=0;t<TRAIL_LEN;t++){
+      trailHistX[i*TRAIL_LEN+t]=x;
+      trailHistY[i*TRAIL_LEN+t]=y;
+      trailHistZ[i*TRAIL_LEN+t]=z;
+    }
+    trailHead[i]=0;
+  }
+
+  // One Line geometry per particle (TRAIL_LEN points)
+  // Only create trails for a subset if n is large (perf guard)
+  const trailParticles=Math.min(n,1200);
+  for(let i=0;i<trailParticles;i++){
+    const posArr=new Float32Array(TRAIL_LEN*3);
+    const colArr=new Float32Array(TRAIL_LEN*3);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(posArr,3));
+    geo.setAttribute('color',new THREE.BufferAttribute(colArr,3));
+    const mat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:1.0,linewidth:1,blending:THREE.AdditiveBlending,depthWrite:false});
+    const line=new THREE.Line(geo,mat);
+    line.frustumCulled=false;
+    scene.add(line);
+    trailLines.push(line);
+    trailGeos.push(geo);
+  }
+
+  particleGeo=new THREE.BufferGeometry();
+  particleGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  particleGeo.setAttribute('color',new THREE.BufferAttribute(colors_arr,3));
+  particleMat=new THREE.PointsMaterial({size:0.38,vertexColors:true,transparent:true,opacity:1.0,sizeAttenuation:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  particleMesh=new THREE.Points(particleGeo,particleMat);
+  particleMesh.visible=modes.particles;
+  scene.add(particleMesh);
+}
+buildParticles(2000);
+
+// Update trail geometry from ring buffer for particle i
+function flushTrail(i){
+  if(i>=trailLines.length)return;
+  const geo=trailGeos[i];
+  const posAttr=geo.attributes.position;
+  const colAttr=geo.attributes.color;
+  const head=trailHead[i];
+  const base=i*TRAIL_LEN;
+  const trailLen=trailAlpha; // repurpose slider: 0=short, 1=full length
+  const activeLen=Math.max(2,Math.round(trailLen*TRAIL_LEN));
+
+  for(let t=0;t<TRAIL_LEN;t++){
+    // Walk from oldest to newest in ring
+    const age=TRAIL_LEN-1-t; // 0=newest, TRAIL_LEN-1=oldest
+    const idx=(head-age+TRAIL_LEN)%TRAIL_LEN;
+    const j=base+idx;
+    const ageFrac=t/TRAIL_LEN; // 0=newest, 1=oldest
+    const visible=t<activeLen;
+    // Slower fade: pow 0.6 keeps color vivid further along the trail
+    const fade=visible?Math.pow(1-ageFrac,0.6)*0.95:0;
+    posAttr.array[t*3]  =trailHistX[j];
+    posAttr.array[t*3+1]=trailHistY[j];
+    posAttr.array[t*3+2]=trailHistZ[j];
+    colAttr.array[t*3]  =trailColorR[j]*fade;
+    colAttr.array[t*3+1]=trailColorG[j]*fade;
+    colAttr.array[t*3+2]=trailColorB[j]*fade;
+  }
+  posAttr.needsUpdate=true;
+  colAttr.needsUpdate=true;
+}
+
+// ======= SHARED WIND CONSTANTS =======
+// Note: wx/wz follows the "from" convention (sin/cos of met direction).
+// The entire particle seeding & wake system is built around this convention — do not negate.
+function getWindDir(){
+  const d=windReal.dir*Math.PI/180;
+  return {wx:Math.sin(d), wz:Math.cos(d)};
+}
+
+// Multi-octave noise
+function fbm(x,y,z,t){
+  let v=0,a=1,f=1;
+  for(let i=0;i<3;i++){
+    v+=a*Math.sin(x*f*0.4+t*(0.9+i*0.3))*Math.cos(y*f*0.35+t*(0.7+i*0.2))*Math.sin(z*f*0.3+t*(1.1+i*0.15));
+    a*=0.5;f*=2.1;
+  }
+  return v;
+}
+
+// ======= SDF — exact same shape params as geometry =======
+function modelSDF(m,x,y,z){
+  const dx=x-m.grp.position.x, dy=y-m.grp.position.y, dz=z-m.grp.position.z;
+  const s=m.size;
+
+  // Uploaded OBJ: use AABB (axis-aligned bounding box) as physics proxy
+  if(m.shape==='aabb'){
+    const {hx,hy,hz}=m.aabb;
+    const qx=Math.abs(dx)-hx, qy=Math.abs(dy)-hy, qz=Math.abs(dz)-hz;
+    const dist=Math.sqrt(Math.max(qx,0)**2+Math.max(qy,0)**2+Math.max(qz,0)**2)
+               +Math.min(Math.max(qx,qy,qz),0);
+    let nx=0,ny=0,nz=0;
+    if(qx>=qy&&qx>=qz) nx=Math.sign(dx)||1;
+    else if(qy>=qz)    ny=Math.sign(dy)||1;
+    else               nz=Math.sign(dz)||1;
+    return {dist,nx,ny,nz};
+  }
+
+  // Mesh model: voxel-based SDF with actual triangle normals
+  if(m.shape==='mesh'&&m.voxelGrid){
+    const cosR=Math.cos(-m.grp.rotation.y),sinR=Math.sin(-m.grp.rotation.y);
+    const lx=dx*cosR-dz*sinR,ly=dy,lz=dx*sinR+dz*cosR;
+    const bb=m.meshBBox;
+    const qx=Math.abs(lx)-bb.hx,qy=Math.abs(ly)-bb.hy,qz=Math.abs(lz)-bb.hz;
+    const aabbD=Math.sqrt(Math.max(qx,0)**2+Math.max(qy,0)**2+Math.max(qz,0)**2)+Math.min(Math.max(qx,qy,qz),0);
+    if(aabbD>0.6){
+      let nnx=0,nny=0,nnz=0;
+      if(qx>=qy&&qx>=qz)nnx=Math.sign(lx)||1;else if(qy>=qz)nny=Math.sign(ly)||1;else nnz=Math.sign(lz)||1;
+      return{dist:aabbD,nx:nnx*cosR+nnz*sinR,ny:nny,nz:-nnx*sinR+nnz*cosR};
+    }
+    const inside=_sampleVoxel(m.voxelGrid,lx,ly,lz);
+    if(inside){
+      let minD=1e9,bnx=0,bny=1,bnz=0;
+      for(let ti=0;ti<m.meshTris.length;ti++){
+        const tri=m.meshTris[ti];
+        const cx=(tri.v0[0]+tri.v1[0]+tri.v2[0])/3,cy=(tri.v0[1]+tri.v1[1]+tri.v2[1])/3,cz=(tri.v0[2]+tri.v1[2]+tri.v2[2])/3;
+        const d2=(lx-cx)**2+(ly-cy)**2+(lz-cz)**2;
+        if(d2<minD){minD=d2;bnx=tri.nx;bny=tri.ny;bnz=tri.nz;}
+      }
+      return{dist:-Math.sqrt(minD)*0.5,nx:bnx*cosR+bnz*sinR,ny:bny,nz:-bnx*sinR+bnz*cosR};
+    }
+    let nnx=0,nny=0,nnz=0;
+    if(qx>=qy&&qx>=qz)nnx=Math.sign(lx)||1;else if(qy>=qz)nny=Math.sign(ly)||1;else nnz=Math.sign(lz)||1;
+    return{dist:Math.max(aabbD,0.01),nx:nnx*cosR+nnz*sinR,ny:nny,nz:-nnx*sinR+nnz*cosR};
+  }
+
+  if(m.shape==='sphere'){
+    const r=Math.sqrt(dx*dx+dy*dy+dz*dz)+1e-9;
+    return {dist:r-s, nx:dx/r, ny:dy/r, nz:dz/r};
+  }
+  if(m.shape==='torus'){
+    const r=Math.sqrt(dx*dx+dy*dy+dz*dz)+1e-9;
+    return {dist:r-s*0.65, nx:dx/r, ny:dy/r, nz:dz/r};
+  }
+  if(m.shape==='cylinder'){
+    const rr=Math.sqrt(dx*dx+dz*dz)+1e-9;
+    const dSide=rr-s*0.62, dTop=Math.abs(dy)-s*1.28;
+    if(dSide>dTop) return {dist:dSide, nx:dx/rr, ny:0, nz:dz/rr};
+    return {dist:dTop, nx:0, ny:Math.sign(dy)||1, nz:0};
+  }
+  if(m.shape==='cone'){
+    const rr=Math.sqrt(dx*dx+dz*dz)+1e-9;
+    const t2=Math.max(0,Math.min(1,(dy+s*1.25)/(s*2.5)));
+    const dSide=rr-s*1.2*(1-t2), dBot=-(dy+s*1.25);
+    const dd=Math.max(dSide,dBot);
+    return {dist:dd, nx:dx/rr, ny:0.35, nz:dz/rr};
+  }
+  // cube  (geometry: BoxGeometry(s*1.1, s*2.2, s*1.1))
+  const hx=s*0.55, hy=s*1.1, hz=s*0.55;
+  const qx=Math.abs(dx)-hx, qy=Math.abs(dy)-hy, qz=Math.abs(dz)-hz;
+  const dist=Math.sqrt(Math.max(qx,0)**2+Math.max(qy,0)**2+Math.max(qz,0)**2)
+             +Math.min(Math.max(qx,qy,qz),0);
+  let nx=0,ny=0,nz=0;
+  if(qx>=qy&&qx>=qz) nx=Math.sign(dx)||1;
+  else if(qy>=qz)    ny=Math.sign(dy)||1;
+  else               nz=Math.sign(dz)||1;
+  return {dist,nx,ny,nz};
+}
+
+function modelHalfHeight(m){
+  if(m.aabb)return m.aabb.hy;
+  switch(m.shape){
+    case 'cube': return m.size*1.1;
+    case 'cylinder': return m.size*1.28;
+    case 'sphere': return m.size;
+    case 'cone': return m.size*1.25;
+    case 'torus': return m.size*0.65;
+    default: return Math.max(0.8,m.size);
+  }
+}
+function modelHalfWidth(m){
+  if(m.aabb)return Math.max(m.aabb.hx,m.aabb.hz);
+  switch(m.shape){
+    case 'cube': return m.size*0.55;
+    case 'cylinder': return m.size*0.62;
+    case 'sphere': return m.size;
+    case 'cone': return m.size*1.2;
+    case 'torus': return m.size*1.0;
+    default: return Math.max(0.6,m.size*0.8);
+  }
+}
+function modelTopY(m){return m.grp.position.y+modelHalfHeight(m);}
+
+// ======= MESH PHYSICS UTILITIES (v9) =======
+// Möller–Trumbore ray-triangle intersection; returns t>=0 or -1
+function _rayTriHit(ox,oy,oz,dx,dy,dz,tri){
+  const e1x=tri.v1[0]-tri.v0[0],e1y=tri.v1[1]-tri.v0[1],e1z=tri.v1[2]-tri.v0[2];
+  const e2x=tri.v2[0]-tri.v0[0],e2y=tri.v2[1]-tri.v0[1],e2z=tri.v2[2]-tri.v0[2];
+  const hx=dy*e2z-dz*e2y,hy=dz*e2x-dx*e2z,hz=dx*e2y-dy*e2x;
+  const a=e1x*hx+e1y*hy+e1z*hz;
+  if(a>-1e-7&&a<1e-7)return -1;
+  const f=1/a;
+  const sx=ox-tri.v0[0],sy=oy-tri.v0[1],sz=oz-tri.v0[2];
+  const u=f*(sx*hx+sy*hy+sz*hz);
+  if(u<0||u>1)return -1;
+  const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x;
+  const v=f*(dx*qx+dy*qy+dz*qz);
+  if(v<0||u+v>1)return -1;
+  const t=f*(e2x*qx+e2y*qy+e2z*qz);
+  return t>1e-7?t:-1;
+}
+// Pre-voxelize mesh for fast solid-mask lookups (32^3 grid)
+const _VOXEL_RES=32;
+function _voxelizeMesh(tris,bb){
+  const res=_VOXEL_RES,pad=0.15;
+  const bx0=bb.minX-pad,by0=bb.minY-pad,bz0=bb.minZ-pad;
+  const bx1=bb.maxX+pad,by1=bb.maxY+pad,bz1=bb.maxZ+pad;
+  const dx=(bx1-bx0)/(res-1)||1,dy=(by1-by0)/(res-1)||1,dz=(bz1-bz0)/(res-1)||1;
+  const grid=new Uint8Array(res*res*res);
+  for(let iz=0;iz<res;iz++){const z=bz0+iz*dz;
+    for(let iy=0;iy<res;iy++){const y=by0+iy*dy;
+      for(let ix=0;ix<res;ix++){const x=bx0+ix*dx;
+        let hits=0;
+        for(let ti=0;ti<tris.length;ti++){if(_rayTriHit(x,y,z,1,0.0013,0.0007,tris[ti])>=0)hits++;}
+        if(hits%2===1)grid[ix+iy*res+iz*res*res]=1;
+  }}}
+  return{grid,res,bx0,by0,bz0,dx,dy,dz};
+}
+// Sample voxel grid — true if solid
+function _sampleVoxel(vg,lx,ly,lz){
+  const ix=Math.round((lx-vg.bx0)/vg.dx),iy=Math.round((ly-vg.by0)/vg.dy),iz=Math.round((lz-vg.bz0)/vg.dz);
+  if(ix<0||ix>=vg.res||iy<0||iy>=vg.res||iz<0||iz>=vg.res)return false;
+  return vg.grid[ix+iy*vg.res+iz*vg.res*vg.res]===1;
+}
+
+// ======= CFD SOLVER (Multi-layer 2D incompressible Navier-Stokes, XZ planes) =======
+const CFD_NX=92,CFD_NZ=92;
+const CFD_SIZE=CFD_NX*CFD_NZ;
+const CFD_H=(BOUND*2)/(CFD_NX-1);
+const CFD_PRESSURE_ITERS=80;
+const CFD_BASE_VISC=0.00045;
+// [v9] Enhanced solver — SOR + Smagorinsky SGS + wall model + CFL adaptive
+const SOR_OMEGA=1.65;                                // SOR relaxation (optimal ≈1.6–1.7 for 2D Poisson)
+const CFD_SMAG_CS=0.12;                              // Smagorinsky constant (0.1 channel, 0.12 urban)
+const CFD_SMAG_CS2_H2=Math.pow(CFD_SMAG_CS*CFD_H,2); // (Cs·Δ)² precomputed
+const CFD_WALL_VISC_MULT=3.5;                        // Near-wall viscosity amplification (log-law approx)
+const CFD_VERT_DIFF_COEFF=0.08;                      // Vertical momentum diffusion between layers
+const CFD_SOR_TOL=1e-4;                              // SOR early-exit tolerance
+
+// Multi-layer CFD: each layer is an independent XZ plane at a different Y height
+// Layers share solid mask but have independent velocity/pressure fields
+let CFD_LAYER_COUNT=3; // updated from selector
+const CFD_MAX_LAYERS=7;
+
+// Per-layer arrays (flat, indexed as [layer*CFD_SIZE + cell])
+const cfdLayers={
+  u:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  w:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  uPrev:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  wPrev:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  p:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  pPrev:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  div:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  vort:new Float32Array(CFD_MAX_LAYERS*CFD_SIZE),
+  solid:new Uint8Array(CFD_MAX_LAYERS*CFD_SIZE), // per-layer solid mask (building blocked by height)
+};
+const cfdLayerY=new Float32Array(CFD_MAX_LAYERS); // Y height of each layer
+
+// Legacy cfd object for backward compat (points to layer 0 by default, updated to active slice layer)
+let _activeLayer=0; // which layer the main pressure display reads from
+const cfd={
+  get u(){return new Proxy(cfdLayers.u,{get:(t,k)=>typeof k==='symbol'?t[k]:t[parseInt(k)+_activeLayer*CFD_SIZE],set:(t,k,v)=>{t[parseInt(k)+_activeLayer*CFD_SIZE]=v;return true;}})}
+  ,w:null,p:null,vort:null,solid:null,div:null,uPrev:null,wPrev:null,pPrev:null
+  ,maxVort:0.5,maxPressure:1,freestream:1
+};
+// Simple getter/setter delegation to active layer
+function cfdGet(arr,idx){return arr[_activeLayer*CFD_SIZE+idx];}
+function cfdSet(arr,idx,v){arr[_activeLayer*CFD_SIZE+idx]=v;}
+function cfdLayerGet(arr,layer,idx){return arr[layer*CFD_SIZE+idx];}
+function cfdLayerSet(arr,layer,idx,v){arr[layer*CFD_SIZE+idx]=v;}
+
+// Public accessors (used everywhere in original code) — read from _activeLayer
+const _cfd={
+  get u(){return{[Symbol.iterator]:function*(){for(let i=0;i<CFD_SIZE;i++) yield cfdLayers.u[_activeLayer*CFD_SIZE+i];}};},
+  maxVort:0.5,maxPressure:1,freestream:1,
+};
+
+// Redefine cfd as a simple namespace for maxVort/maxPressure/freestream
+// and access arrays through helper functions
+const cfdState={maxVort:0.5,maxPressure:1,freestream:1};
+
+// ======= PHYSICAL CONSTANTS & SCALE CALIBRATION =======
+// Scene scale: BOUND=13 → domain = 26m × 26m in simulation coords.
+// Real building scale is set by SCENE_SCALE_M: 1 sim-unit = SCENE_SCALE_M metres.
+// Default: size=2 cube → halfWidth=1.1, halfHeight=2.2 sim-units
+//   → real building = 2.2*SCENE_SCALE_M wide, 4.4*SCENE_SCALE_M tall
+// SCENE_SCALE_M=5 → 11m wide, 22m tall (typical 6-storey residential block) ✓
+const SCENE_SCALE_M = 5.0; // 1 sim-unit = 5 real metres (adjustable)
+const RHO_AIR = 1.225;     // kg/m³ at sea level, 15°C (ISO 2533)
+
+// CFD pressure → physical Pascal conversion
+// p_grid is dimensionless (velocity²/grid² units); convert via dynamic pressure scaling:
+//   P_Pa = p_grid * RHO_AIR * V_ref² * CFD_PRESSURE_SCALE
+// CFD_PRESSURE_SCALE empirically derived from solver: at V=1 m/s, max grid pressure ≈ 0.4
+// so to get correct stagnation 0.5*rho*V² we need factor = 0.5/0.4 = 1.25
+const CFD_PRESSURE_SCALE = 1.25;
+function cfdPaToPa(p_grid, vRef_ms) {
+  return p_grid * RHO_AIR * (vRef_ms * vRef_ms) * CFD_PRESSURE_SCALE;
+}
+
+// Pedestrian reference height (1.5m above ground)
+const PED_HEIGHT_M = 1.5;
+// CNS 15012 / EEWH-BC 地況分類 (roughness)
+// Cat A (open sea/coast): z0=0.01m, alpha=0.12
+// Cat B (suburbs/farmland): z0=0.05m, alpha=0.16
+// Cat C (urban/city): z0=0.3m, alpha=0.22  ← default for Taiwan urban
+// Cat D (dense urban): z0=1.0m, alpha=0.30
+const TERRAIN = {
+  A:{z0:0.01,alpha:0.12,label:'A類(沿海)'},
+  B:{z0:0.05,alpha:0.16,label:'B類(郊區)'},
+  C:{z0:0.30,alpha:0.22,label:'C類(市區)'},  // default
+  D:{z0:1.00,alpha:0.30,label:'D類(密集市區)'}
+};
+let currentTerrain = TERRAIN.C;
+
+// CNS 15012 power-law ABL (replaces log-law — more accurate for Taiwan code compliance)
+// V(z) = V_ref * (z/z_ref)^alpha,  z_ref=10m
+function ablWindSpeedPowerLaw(z_m, refSpd_ms, z_ref=10, terrain=currentTerrain){
+  if(z_m<=0) return 0;
+  return refSpd_ms * Math.pow(Math.max(z_m,0.5)/z_ref, terrain.alpha);
+}
+
+// Terrain selector in UI (injected later into side panel)
+function setTerrain(cat){ currentTerrain=TERRAIN[cat]||TERRAIN.C; }
+
+// Update scene scale factor and info label
+function onScaleChange(val){
+  const s=parseFloat(val)||5;
+  // SCENE_SCALE_M is declared as const — reassign via global scope workaround
+  window._sceneScaleOverride=s;
+  const domainM=(BOUND*2*s).toFixed(0);
+  const bldW=(2*1.1*s).toFixed(0), bldH=(2*2.2*s).toFixed(0);
+  const el=document.getElementById('scale-info');
+  if(el) el.textContent=`場域約 ${domainM}m × ${domainM}m；size=2 建物 ≈ ${bldW}m寬 × ${bldH}m高`;
+  if(greenPanelOpen) updateGreenPanel();
+}
+// Override SCENE_SCALE_M with dynamic value in updateGreenPanel
+function getScaleM(){ return window._sceneScaleOverride||SCENE_SCALE_M; }
+
+
+function cfdIdx(i,j){return i+j*CFD_NX;}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function cfdGridToWorldX(i){return (i/(CFD_NX-1))*BOUND*2-BOUND;}
+function cfdGridToWorldZ(j){return (j/(CFD_NZ-1))*BOUND*2-BOUND;}
+function cfdWorldToGridX(x){return ((x+BOUND)/(BOUND*2))*(CFD_NX-1);}
+function cfdWorldToGridZ(z){return ((z+BOUND)/(BOUND*2))*(CFD_NZ-1);}
+
+// Get Y heights for active layers
+function updateLayerYPositions(){
+  CFD_LAYER_COUNT=parseInt(document.getElementById('cfd-layers').value)||3;
+  const yMin=GROUND_Y+0.3;
+  const yMax=BOUND*0.75;
+  for(let l=0;l<CFD_MAX_LAYERS;l++){
+    cfdLayerY[l]= CFD_LAYER_COUNT<=1 ? yMin+2 :
+      yMin+(yMax-yMin)*(l/(CFD_MAX_LAYERS-1));
+  }
+}
+updateLayerYPositions();
+
+function sampleGridL(arr,layer,gx,gz){
+  const base=layer*CFD_SIZE;
+  const x=clamp(gx,0,CFD_NX-1), z=clamp(gz,0,CFD_NZ-1);
+  const x0=Math.floor(x), z0=Math.floor(z);
+  const x1=Math.min(CFD_NX-1,x0+1), z1=Math.min(CFD_NZ-1,z0+1);
+  const tx=x-x0, tz=z-z0;
+  const i00=cfdIdx(x0,z0),i10=cfdIdx(x1,z0),i01=cfdIdx(x0,z1),i11=cfdIdx(x1,z1);
+  const a=arr[base+i00]*(1-tx)+arr[base+i10]*tx;
+  const b=arr[base+i01]*(1-tx)+arr[base+i11]*tx;
+  return a*(1-tz)+b*tz;
+}
+function sampleGrid(arr,gx,gz){return sampleGridL(arr,_activeLayer,gx,gz);}
+function sampleFieldWorldL(arr,layer,x,z){return sampleGridL(arr,layer,cfdWorldToGridX(x),cfdWorldToGridZ(z));}
+function sampleFieldWorld(arr,x,z){return sampleFieldWorldL(arr,_activeLayer,x,z);}
+
+// Previous solid mask for ghost-building cleanup
+const _prevSolid=new Uint8Array(CFD_MAX_LAYERS*CFD_SIZE);
+function rebuildSolidMask(){
+  // Save previous solid state
+  _prevSolid.set(cfdLayers.solid);
+  for(let l=0;l<CFD_LAYER_COUNT;l++){
+    const sampleY=cfdLayerY[l];
+    const base=l*CFD_SIZE;
+    for(let j=0;j<CFD_NZ;j++){
+      for(let i=0;i<CFD_NX;i++){
+        const id=cfdIdx(i,j);
+        const x=cfdGridToWorldX(i), z=cfdGridToWorldZ(j);
+        let blocked=false;
+        for(const m of models){
+          if(m.shape==='mesh'&&m.voxelGrid){
+            const ddx=x-m.grp.position.x,ddy=sampleY-m.grp.position.y,ddz=z-m.grp.position.z;
+            const cr=Math.cos(-m.grp.rotation.y),sr=Math.sin(-m.grp.rotation.y);
+            if(_sampleVoxel(m.voxelGrid,ddx*cr-ddz*sr,ddy,ddx*sr+ddz*cr)){blocked=true;break;}
+          } else {
+            const thresh=Math.max(0.04,m.size*0.05);
+            if(modelSDF(m,x,sampleY,z).dist<thresh){blocked=true;break;}
+          }
+        }
+        cfdLayers.solid[base+id]=blocked?1:0;
+      }
+    }
+    // Keep domain boundaries open
+    for(let i=0;i<CFD_NX;i++){
+      cfdLayers.solid[base+cfdIdx(i,0)]=0;
+      cfdLayers.solid[base+cfdIdx(i,CFD_NZ-1)]=0;
+    }
+    for(let j=0;j<CFD_NZ;j++){
+      cfdLayers.solid[base+cfdIdx(0,j)]=0;
+      cfdLayers.solid[base+cfdIdx(CFD_NX-1,j)]=0;
+    }
+  }
+}
+
+// [v9 Fix] ABL-coupled boundary conditions: power-law per CNS 15012 (Taiwan code)
+// Each layer gets its own inflow speed derived from the power-law profile at its Y height.
+// Uses currentTerrain (default Cat C urban, z0=0.3m, alpha=0.22).
+function ablLayerSpeed(layerWorldY, refSpd){
+  // Convert sim-unit height to real metres
+  const h_m = Math.max(0.5, (layerWorldY - GROUND_Y) * SCENE_SCALE_M);
+  return ablWindSpeedPowerLaw(h_m, refSpd);
+}
+
+// Legacy log-law kept for ABL profile chart only (building section diagram)
+function ablWindSpeed(z, refSpd, refZ=10, z0=0.5){
+  if(z<=0) return 0;
+  return ablWindSpeedPowerLaw(z, refSpd, refZ);
+}
+
+// [v9] CFL-adaptive timestep — scan max velocity across all active layers
+function computeCFLdt(){
+  let maxSpd=0.1;
+  for(let l=0;l<CFD_LAYER_COUNT;l++){
+    const base=l*CFD_SIZE;
+    for(let k=0;k<CFD_SIZE;k++){
+      const s=Math.abs(cfdLayers.u[base+k])+Math.abs(cfdLayers.w[base+k]);
+      if(s>maxSpd) maxSpd=s;
+    }
+  }
+  return CFD_H/maxSpd*0.7; // CFL≈0.7
+}
+
+// [v9] Vertical momentum diffusion — couples adjacent layers to approximate 3D vertical transport
+function verticalDiffusion(dt){
+  if(CFD_LAYER_COUNT<=1) return;
+  for(let l=0;l<CFD_LAYER_COUNT;l++){
+    const base=l*CFD_SIZE;
+    for(let k=0;k<CFD_SIZE;k++){
+      if(cfdLayers.solid[base+k]) continue;
+      const u0=cfdLayers.u[base+k], w0=cfdLayers.w[base+k];
+      let du=0,dw=0;
+      if(l<CFD_LAYER_COUNT-1){
+        const ab=(l+1)*CFD_SIZE+k;
+        if(!cfdLayers.solid[ab]){
+          const dy=Math.max(0.5,cfdLayerY[l+1]-cfdLayerY[l]);
+          du+=(cfdLayers.u[ab]-u0)/(dy*dy);
+          dw+=(cfdLayers.w[ab]-w0)/(dy*dy);
+        }
+      }
+      if(l>0){
+        const bl=(l-1)*CFD_SIZE+k;
+        if(!cfdLayers.solid[bl]){
+          const dy=Math.max(0.5,cfdLayerY[l]-cfdLayerY[l-1]);
+          du+=(cfdLayers.u[bl]-u0)/(dy*dy);
+          dw+=(cfdLayers.w[bl]-w0)/(dy*dy);
+        }
+      }
+      cfdLayers.u[base+k]+=CFD_VERT_DIFF_COEFF*du*dt;
+      cfdLayers.w[base+k]+=CFD_VERT_DIFF_COEFF*dw*dt;
+    }
+  }
+}
+
+function applyBoundaryConditions(wx,wz,targetSpd){
+  const interiorRelax=0.015;
+  for(let l=0;l<CFD_LAYER_COUNT;l++){
+    const base=l*CFD_SIZE;
+    const wakeCoupling=l>0 ? 0.35 : 0;
+    for(let j=0;j<CFD_NZ;j++){
+      for(let i=0;i<CFD_NX;i++){
+        const id=cfdIdx(i,j);
+        const solidHere=cfdLayers.solid[base+id];
+        if(solidHere){cfdLayers.u[base+id]=0;cfdLayers.w[base+id]=0;continue;}
+        const isEdge=(i===0||j===0||i===CFD_NX-1||j===CFD_NZ-1);
+
+        // [Fix] Ghost building cleanup: cell was solid last frame but free now → fast reset to freestream
+        const wasSolid=_prevSolid[base+id];
+        let layerSpd = ablLayerSpeed(cfdLayerY[l], targetSpd);
+        if(l>0 && wakeCoupling>0){
+          const uBelow=cfdLayers.u[(l-1)*CFD_SIZE+id];
+          const wBelow=cfdLayers.w[(l-1)*CFD_SIZE+id];
+          const spdBelow=Math.sqrt(uBelow*uBelow+wBelow*wBelow);
+          const deficit=(targetSpd-spdBelow)/Math.max(targetSpd,0.1);
+          layerSpd=targetSpd*(1-deficit*wakeCoupling);
+        }
+
+        if(isEdge){
+          cfdLayers.u[base+id]=wx*layerSpd;
+          cfdLayers.w[base+id]=wz*layerSpd;
+        } else if(wasSolid){
+          // Cell just freed from building — snap to freestream immediately
+          cfdLayers.u[base+id]=wx*layerSpd;
+          cfdLayers.w[base+id]=wz*layerSpd;
+          cfdLayers.p[base+id]=0;
+        } else {
+          cfdLayers.u[base+id]+=(wx*layerSpd-cfdLayers.u[base+id])*interiorRelax;
+          cfdLayers.w[base+id]+=(wz*layerSpd-cfdLayers.w[base+id])*interiorRelax;
+        }
+      }
+    }
+  }
+}
+
+function advectDiffuseVelocityL(l,dt){
+  const base=l*CFD_SIZE;
+  // Copy current to prev
+  for(let k=0;k<CFD_SIZE;k++){
+    cfdLayers.uPrev[base+k]=cfdLayers.u[base+k];
+    cfdLayers.wPrev[base+k]=cfdLayers.w[base+k];
+  }
+  const h2=CFD_H*CFD_H, inv2h=0.5/CFD_H;
+  const baseVisc=CFD_BASE_VISC*(0.5+turbScale*1.8);
+  for(let j=1;j<CFD_NZ-1;j++){
+    for(let i=1;i<CFD_NX-1;i++){
+      const id=cfdIdx(i,j);
+      if(cfdLayers.solid[base+id]){cfdLayers.u[base+id]=0;cfdLayers.w[base+id]=0;continue;}
+
+      // [v9] RK2 semi-Lagrangian advection (midpoint method)
+      const xMid=cfdGridToWorldX(i)-cfdLayers.uPrev[base+id]*dt*0.5;
+      const zMid=cfdGridToWorldZ(j)-cfdLayers.wPrev[base+id]*dt*0.5;
+      const uMid=sampleFieldWorldL(cfdLayers.uPrev,l,xMid,zMid);
+      const wMid=sampleFieldWorldL(cfdLayers.wPrev,l,xMid,zMid);
+      const x=cfdGridToWorldX(i)-uMid*dt;
+      const z=cfdGridToWorldZ(j)-wMid*dt;
+      let uNew=sampleFieldWorldL(cfdLayers.uPrev,l,x,z);
+      let wNew=sampleFieldWorldL(cfdLayers.wPrev,l,x,z);
+
+      // Fetch 4-neighbors
+      const idR=base+cfdIdx(i+1,j), idL=base+cfdIdx(i-1,j);
+      const idT=base+cfdIdx(i,j+1), idB=base+cfdIdx(i,j-1);
+      const uR=cfdLayers.uPrev[idR], uL=cfdLayers.uPrev[idL];
+      const uT=cfdLayers.uPrev[idT], uB=cfdLayers.uPrev[idB];
+      const wR=cfdLayers.wPrev[idR], wL=cfdLayers.wPrev[idL];
+      const wT=cfdLayers.wPrev[idT], wB=cfdLayers.wPrev[idB];
+
+      // [v9] Smagorinsky SGS: νt = (Cs·Δ)² · |S|
+      const S11=(uR-uL)*inv2h;                           // du/dx
+      const S22=(wT-wB)*inv2h;                           // dw/dz
+      const S12=0.5*((uT-uB)*inv2h+(wR-wL)*inv2h);      // 0.5*(du/dz+dw/dx)
+      const strainMag=Math.sqrt(2*(S11*S11+S22*S22+2*S12*S12));
+      let nuT=CFD_SMAG_CS2_H2*strainMag;
+
+      // [v9] Wall treatment: amplify viscosity near solid (log-law approximation)
+      if(cfdLayers.solid[idR]|cfdLayers.solid[idL]|cfdLayers.solid[idT]|cfdLayers.solid[idB]){
+        nuT*=CFD_WALL_VISC_MULT;
+      }
+
+      const visc=baseVisc+nuT;
+      const lapU=(uR+uL+uT+uB-4*cfdLayers.uPrev[base+id])/h2;
+      const lapW=(wR+wL+wT+wB-4*cfdLayers.wPrev[base+id])/h2;
+      uNew+=visc*lapU*dt; wNew+=visc*lapW*dt;
+      cfdLayers.u[base+id]=uNew; cfdLayers.w[base+id]=wNew;
+    }
+  }
+}
+
+function projectVelocityL(l){
+  const base=l*CFD_SIZE;
+  const h=CFD_H, h2=h*h;
+  for(let j=1;j<CFD_NZ-1;j++){
+    for(let i=1;i<CFD_NX-1;i++){
+      const id=cfdIdx(i,j);
+      if(cfdLayers.solid[base+id]){cfdLayers.div[base+id]=0;cfdLayers.p[base+id]=0;continue;}
+      const uR=cfdLayers.solid[base+cfdIdx(i+1,j)]?0:cfdLayers.u[base+cfdIdx(i+1,j)];
+      const uL=cfdLayers.solid[base+cfdIdx(i-1,j)]?0:cfdLayers.u[base+cfdIdx(i-1,j)];
+      const wT=cfdLayers.solid[base+cfdIdx(i,j+1)]?0:cfdLayers.w[base+cfdIdx(i,j+1)];
+      const wB=cfdLayers.solid[base+cfdIdx(i,j-1)]?0:cfdLayers.w[base+cfdIdx(i,j-1)];
+      cfdLayers.div[base+id]=(uR-uL+wT-wB)/(2*h);
+      cfdLayers.p[base+id]=0;
+    }
+  }
+  // [v9] SOR pressure solve (Gauss-Seidel + over-relaxation) with early termination
+  for(let k=0;k<CFD_PRESSURE_ITERS;k++){
+    let maxRes=0;
+    for(let j=1;j<CFD_NZ-1;j++){
+      for(let i=1;i<CFD_NX-1;i++){
+        const id=cfdIdx(i,j);
+        if(cfdLayers.solid[base+id]){cfdLayers.p[base+id]=0;continue;}
+        const pL=cfdLayers.solid[base+cfdIdx(i-1,j)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i-1,j)];
+        const pR=cfdLayers.solid[base+cfdIdx(i+1,j)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i+1,j)];
+        const pB=cfdLayers.solid[base+cfdIdx(i,j-1)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i,j-1)];
+        const pT=cfdLayers.solid[base+cfdIdx(i,j+1)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i,j+1)];
+        const pGS=(pL+pR+pB+pT-cfdLayers.div[base+id]*h2)*0.25;
+        const correction=SOR_OMEGA*(pGS-cfdLayers.p[base+id]);
+        cfdLayers.p[base+id]+=correction;
+        const ar=Math.abs(correction);
+        if(ar>maxRes) maxRes=ar;
+      }
+    }
+    if(maxRes<CFD_SOR_TOL) break; // converged early
+  }
+  for(let j=1;j<CFD_NZ-1;j++){
+    for(let i=1;i<CFD_NX-1;i++){
+      const id=cfdIdx(i,j);
+      if(cfdLayers.solid[base+id]){cfdLayers.u[base+id]=0;cfdLayers.w[base+id]=0;continue;}
+      const pL=cfdLayers.solid[base+cfdIdx(i-1,j)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i-1,j)];
+      const pR=cfdLayers.solid[base+cfdIdx(i+1,j)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i+1,j)];
+      const pB=cfdLayers.solid[base+cfdIdx(i,j-1)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i,j-1)];
+      const pT=cfdLayers.solid[base+cfdIdx(i,j+1)]?cfdLayers.p[base+id]:cfdLayers.p[base+cfdIdx(i,j+1)];
+      cfdLayers.u[base+id]-=(pR-pL)/(2*h);
+      cfdLayers.w[base+id]-=(pT-pB)/(2*h);
+    }
+  }
+}
+
+function updateVorticityL(l,dt){
+  const base=l*CFD_SIZE;
+  const h=CFD_H;
+  let maxV=1e-4;
+  for(let j=1;j<CFD_NZ-1;j++){
+    for(let i=1;i<CFD_NX-1;i++){
+      const id=cfdIdx(i,j);
+      if(cfdLayers.solid[base+id]){cfdLayers.vort[base+id]=0;continue;}
+      const dw_dx=(cfdLayers.w[base+cfdIdx(i+1,j)]-cfdLayers.w[base+cfdIdx(i-1,j)])/(2*h);
+      const du_dz=(cfdLayers.u[base+cfdIdx(i,j+1)]-cfdLayers.u[base+cfdIdx(i,j-1)])/(2*h);
+      const omega=dw_dx-du_dz;
+      cfdLayers.vort[base+id]=omega;
+      if(Math.abs(omega)>maxV)maxV=Math.abs(omega);
+    }
+  }
+  const confStrength=0.25+turbScale*0.95;
+  for(let j=1;j<CFD_NZ-1;j++){
+    for(let i=1;i<CFD_NX-1;i++){
+      const id=cfdIdx(i,j);
+      if(cfdLayers.solid[base+id])continue;
+      const gx=(Math.abs(cfdLayers.vort[base+cfdIdx(i+1,j)])-Math.abs(cfdLayers.vort[base+cfdIdx(i-1,j)]))/(2*h);
+      const gz=(Math.abs(cfdLayers.vort[base+cfdIdx(i,j+1)])-Math.abs(cfdLayers.vort[base+cfdIdx(i,j-1)]))/(2*h);
+      const gl=Math.sqrt(gx*gx+gz*gz)+1e-6;
+      const nx=gx/gl,nz=gz/gl;
+      const om=cfdLayers.vort[base+id];
+      cfdLayers.u[base+id]+=(nz*om*confStrength)*dt;
+      cfdLayers.w[base+id]+=(-nx*om*confStrength)*dt;
+    }
+  }
+  return maxV;
+}
+
+// Store pressure snapshot for convergence residual (used by green panel uncertainty)
+function snapPressurePrev(){
+  const aBase=_activeLayer*CFD_SIZE;
+  for(let i=0;i<CFD_SIZE;i++) cfdLayers.pPrev[aBase+i]=cfdLayers.p[aBase+i];
+}
+
+// Staggered update: each frame update only some layers to save cost
+let _cfdLayerCursor=0;
+function updateCFD(dt,wx,wz,targetSpd){
+  // [v9] CFL-adaptive timestep
+  const cflDt=computeCFLdt();
+  const safeDt=Math.min(dt,0.033,cflDt);
+  cfdState.freestream=Math.max(targetSpd,0.2);
+  rebuildSolidMask();
+  applyBoundaryConditions(wx,wz,cfdState.freestream);
+
+  // Stagger: update 1-2 layers per frame so fps stays high with 7 layers
+  const layersPerFrame=CFD_LAYER_COUNT<=3?CFD_LAYER_COUNT:2;
+  for(let li=0;li<layersPerFrame;li++){
+    const l=_cfdLayerCursor%CFD_LAYER_COUNT;
+    _cfdLayerCursor++;
+    advectDiffuseVelocityL(l,safeDt);
+    snapPressurePrev();
+    projectVelocityL(l);
+    const maxV=updateVorticityL(l,safeDt);
+    projectVelocityL(l);
+    cfdState.maxVort=cfdState.maxVort*0.9+maxV*0.1;
+  }
+
+  // [v9] Vertical momentum diffusion between layers (3D approximation)
+  verticalDiffusion(safeDt);
+
+  // Update max pressure from active display layer
+  let maxP=0.05;
+  for(let i=0;i<CFD_SIZE;i++){
+    if(cfdLayers.solid[_activeLayer*CFD_SIZE+i])continue;
+    const ap=Math.abs(cfdLayers.p[_activeLayer*CFD_SIZE+i]);
+    if(ap>maxP)maxP=ap;
+  }
+  cfdState.maxPressure=cfdState.maxPressure*0.92+maxP*0.08;
+}
+
+// Sample from the best matching layer for a given Y
+function getBestLayer(y){
+  let best=0, bestDist=1e9;
+  for(let l=0;l<CFD_LAYER_COUNT;l++){
+    const d=Math.abs(cfdLayerY[l]-y);
+    if(d<bestDist){bestDist=d;best=l;}
+  }
+  return best;
+}
+
+// Interpolate between two closest layers
+function sampleFieldWorldY(arr,x,y,z){
+  if(CFD_LAYER_COUNT<=1) return sampleFieldWorldL(arr,0,x,z);
+  let l0=0,l1=1,bestD=1e9;
+  for(let l=0;l<CFD_LAYER_COUNT-1;l++){
+    const d=Math.abs((cfdLayerY[l]+cfdLayerY[l+1])*0.5-y);
+    if(d<bestD){bestD=d;l0=l;l1=l+1;}
+  }
+  const yLow=cfdLayerY[l0],yHigh=cfdLayerY[l1];
+  const t=yHigh>yLow?clamp((y-yLow)/(yHigh-yLow),0,1):0.5;
+  const vLow=sampleFieldWorldL(arr,l0,x,z);
+  const vHigh=sampleFieldWorldL(arr,l1,x,z);
+  return vLow*(1-t)+vHigh*t;
+}
+
+// Returns perturbation over freestream + derived wake intensity
+function flowVelocity(x,y,z,wx,wz,spd){
+  const ux=sampleFieldWorldY(cfdLayers.u,x,y,z);
+  const uz=sampleFieldWorldY(cfdLayers.w,x,y,z);
+  const vort=sampleFieldWorldY(cfdLayers.vort,x,y,z);
+  let perturbScale=1;
+  let roofLift=0;
+  let roofJet=0;
+  for(const m of models){
+    const dx=x-m.grp.position.x;
+    const dz=z-m.grp.position.z;
+    const along=dx*wx+dz*wz;
+    const cross=Math.hypot(dx-along*wx,dz-along*wz);
+    const halfW=modelHalfWidth(m);
+    const halfH=modelHalfHeight(m);
+    const topY=modelTopY(m);
+    const roofBand=halfW*1.8+0.7;
+    if(cross>roofBand)continue;
+
+    // Fade obstacle perturbation above roof so top flow can pass over
+    const yAbove=y-topY;
+    const fadeLen=Math.max(0.8,halfH*0.9);
+    const localScale=clamp(1-Math.max(0,yAbove)/fadeLen,0,1);
+    perturbScale=Math.min(perturbScale,localScale);
+
+    // Windward updraft + leeward downwash around roof line
+    const nearRoof=Math.exp(-Math.pow((y-topY)/(halfH*0.4+0.6),2));
+    const nearCore=Math.exp(-Math.pow(cross/(roofBand+1e-6),2));
+    const upwind=Math.max(0,-along/(halfW*2.2+0.8));
+    const lee=Math.max(0,along/(halfW*2.8+1.0));
+    roofLift+=nearRoof*nearCore*(upwind*0.75-lee*0.33)*spd*0.34;
+    roofJet+=nearRoof*nearCore*upwind*spd*0.16;
+  }
+
+  const pvx=(ux-wx*spd)*perturbScale;
+  const pvz=(uz-wz*spd)*perturbScale;
+  const wake=Math.min(1,Math.abs(vort)/(cfdState.maxVort*0.9+1e-6))*perturbScale;
+  const yFac=clamp(1-(y-GROUND_Y)/(BOUND*0.95),0,1);
+  const vy=vort*0.06*yFac+roofLift;
+
+  // ---- Stagnation zone: slow down particles approaching windward face ----
+  let stagnationBrake=1.0;
+  for(const m of models){
+    const dx2=x-m.grp.position.x, dz2=z-m.grp.position.z;
+    const along2=dx2*wx+dz2*wz;
+    const cross2=Math.hypot(dx2-along2*wx, dz2-along2*wz);
+    const hw=modelHalfWidth(m)*1.4;
+    if(cross2 < hw && along2 < 0){
+      // Approaching windward side
+      const dist2=Math.max(0.01, Math.abs(along2));
+      const brakeDist=hw*2.5;
+      if(dist2 < brakeDist){
+        const t=1-dist2/brakeDist;
+        stagnationBrake=Math.min(stagnationBrake, 1-t*t*0.72);
+      }
+    }
+  }
+
+  return {vx:pvx+wx*roofJet, vy, vz:pvz+wz*roofJet, wake, stagnationBrake};
+}
+
+let simT=0,totalWake=0;
+
+function updateParticles(dt,n,effSpd){
+  let wakeAcc=0;
+  const safeDt=Math.min(dt,0.033);
+
+  const {wx,wz}=getWindDir();
+
+  // Step size matches streamline: 0.18 per "unit" but scaled to dt
+  const STEP=safeDt*(1/0.016)*0.18;   // 0.18 at 60fps
+
+  for(let i=0;i<n;i++){
+    let x=positions[i*3], y=positions[i*3+1], z=positions[i*3+2];
+
+    const {vx,vy,vz,wake,stagnationBrake}=flowVelocity(x,y,z,wx,wz,effSpd);
+    wakeAcc+=wake;
+    // Total velocity: freestream + CFD perturbation, with stagnation brake on windward approach
+    const totalVx = (wx*effSpd + vx) * stagnationBrake;
+    const totalVy = vy;
+    const totalVz = (wz*effSpd + vz) * stagnationBrake;
+
+    x+=totalVx*STEP;
+    y+=totalVy*STEP;
+    z+=totalVz*STEP;
+
+    // Ground collision — bounce/clamp at y=-5 (grid level)
+    if(y<GROUND_Y+0.05){
+      y=GROUND_Y+0.05;
+      // kill downward velocity by zeroing next step's vy contribution (handled via position clamp)
+    }
+
+    // Out of bounds → re-seed on upwind face (exact streamline seeding)
+    let reset=false;
+    if(Math.abs(x)>BOUND||y>BOUND||Math.abs(z)>BOUND){reset=true;}
+
+    // Obstacle collision — deflect + flash instead of instant reset
+    let collided=false;
+    if(!reset){
+      for(const m of models){
+        const sdf=modelSDF(m,x,y,z);
+        // Use larger threshold so collision is obvious
+        const thresh=Math.max(0.18, m.size*0.12);
+        if(sdf.dist < thresh){
+          // Push particle out along the surface normal
+          const pushDist=thresh - sdf.dist + 0.05;
+          x += sdf.nx * pushDist;
+          y += sdf.ny * pushDist;
+          z += sdf.nz * pushDist;
+          // Reflect velocity component along normal (tangential deflection)
+          const dot = totalVx*sdf.nx + totalVy*sdf.ny + totalVz*sdf.nz;
+          // deflect: remove normal component, keep tangential (wind goes around building)
+          // also add small random turbulent kick
+          const kick=(Math.random()-0.5)*effSpd*0.3;
+          const tangX = totalVx - dot*sdf.nx + kick*(-sdf.nz);
+          const tangZ = totalVz - dot*sdf.nz + kick*(sdf.nx);
+          // Move particle slightly along deflected tangential direction
+          x += tangX * STEP * 0.5;
+          z += tangZ * STEP * 0.5;
+          // Mark as collision flash
+          collided=true;
+          break;
+        }
+      }
+      // If still inside after deflection attempt, reset
+      if(!collided){
+        let inside=false;
+        for(const m of models){if(modelSDF(m,x,y,z).dist<-0.05){inside=true;break;}}
+        if(inside) reset=true;
+      }
+    }
+
+    if(reset){
+      // Seed on upwind face, above ground level
+      x = -wx*BOUND*0.95 + (Math.random()-0.5)*BOUND*1.2;
+      y = GROUND_Y+0.1 + Math.random()*(BOUND-GROUND_Y-0.1)*0.8;
+      z = -wz*BOUND*0.95 + (Math.random()-0.5)*BOUND*1.2;
+      // Clear entire trail history to new position to avoid ghost trails
+      const b2=i*TRAIL_LEN;
+      for(let t=0;t<TRAIL_LEN;t++){
+        trailHistX[b2+t]=x;trailHistY[b2+t]=y;trailHistZ[b2+t]=z;
+        trailColorR[b2+t]=0;trailColorG[b2+t]=0;trailColorB[b2+t]=0;
+      }
+      trailHead[i]=0;
+    }
+
+    positions[i*3]=x; positions[i*3+1]=y; positions[i*3+2]=z;
+
+    // Color by local speed — vivid neon palette on dark background
+    const localSpd=Math.sqrt(totalVx*totalVx+totalVy*totalVy+totalVz*totalVz);
+    const tc=Math.min(localSpd/(effSpd*1.2),1);
+    let r,g,b;
+    if(tc<0.25){       // slow: bright cyan
+      const f=tc/0.25;
+      r=0.0; g=0.8+0.2*f; b=1.0;
+    } else if(tc<0.5){ // medium-low: cyan → violet
+      const f=(tc-0.25)/0.25;
+      r=0.4*f; g=0.8-0.5*f; b=1.0;
+    } else if(tc<0.75){ // medium-high: violet → orange
+      const f=(tc-0.5)/0.25;
+      r=0.4+0.6*f; g=0.3+0.3*f; b=1.0-0.9*f;
+    } else {            // fast: orange → hot red
+      const f=(tc-0.75)/0.25;
+      r=1.0; g=0.6-0.5*f; b=0.1-0.05*f;
+    }
+    // Stagnation zone: shift toward warm yellow-white (high pressure pileup)
+    if(stagnationBrake < 0.85){
+      const sw=(1-stagnationBrake)/0.85;
+      r=Math.min(1, r+sw*0.6);
+      g=Math.min(1, g+sw*0.5);
+      b=Math.min(1, b*(1-sw*0.7));
+    }
+    // Wake zone: shift toward magenta/purple
+    if(wake>0.3){
+      const w=Math.min(wake,1)*0.6;
+      r=Math.min(1,r+w*0.5); g*=(1-w*0.4); b=Math.min(1,b+w*0.3);
+    }
+    // COLLISION FLASH: bright white-orange on impact
+    if(collided){
+      r=1.0; g=0.7+Math.random()*0.3; b=0.2+Math.random()*0.2;
+    }
+    colors_arr[i*3]=r; colors_arr[i*3+1]=g; colors_arr[i*3+2]=b;
+
+    // Trail ring buffer
+    const head=trailHead[i], base=i*TRAIL_LEN;
+    trailHistX[base+head]=x; trailHistY[base+head]=y; trailHistZ[base+head]=z;
+    trailColorR[base+head]=r; trailColorG[base+head]=g; trailColorB[base+head]=b;
+    trailHead[i]=(head+1)%TRAIL_LEN;
+    if(i<trailLines.length)flushTrail(i);
+  }
+  particleGeo.attributes.position.needsUpdate=true;
+  particleGeo.attributes.color.needsUpdate=true;
+  totalWake=wakeAcc/Math.max(1,n)*200;
+  const pct=Math.min(100,Math.round(totalWake));
+  document.getElementById('vortex-fill').style.width=pct+'%';
+  document.getElementById('vortex-pct').textContent=pct+'%';
+}
+
+// ======= PRESSURE FIELD (volume slices) =======
+let pressureMeshes=[];
+function buildPressureField(){
+  pressureMeshes.forEach(m=>scene.remove(m));pressureMeshes=[];
+  if(!modes.pressure)return;
+  // 2D slice planes showing pressure as vertex colors
+  const segments=24;
+  const planeGeo=new THREE.PlaneGeometry(BOUND*2,BOUND*2,segments,segments);
+  const pmat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.38,side:THREE.DoubleSide,depthWrite:false});
+  const pmesh=new THREE.Mesh(planeGeo,pmat);
+  pmesh.rotation.x=-Math.PI/2;
+  pmesh.position.y=-4.9;
+  scene.add(pmesh);
+  pressureMeshes.push(pmesh);
+}
+buildPressureField();
+
+// ======= BUILDING SURFACE PRESSURE HIGHLIGHT =======
+// Each building gets a dynamic colored overlay showing windward (warm) vs leeward (cool) pressure
+let buildingSurfaceMeshes=new Map(); // model id -> THREE.Mesh
+
+function buildBuildingSurfaceMesh(m){
+  // Create a slightly inflated clone of the geometry for the surface highlight
+  let geo;
+  const s=m.size;
+  if(m.shape==='mesh'&&m.renderGeo){
+    geo=m.renderGeo.clone();
+    geo.scale(1.02,1.02,1.02);
+    if(!geo.attributes.normal)geo.computeVertexNormals();
+  } else if(m.shape==='cube'||m.shape==='aabb'){
+    const hx=m.aabb?m.aabb.hx:s*0.55, hy=m.aabb?m.aabb.hy:s*1.1, hz=m.aabb?m.aabb.hz:s*0.55;
+    geo=new THREE.BoxGeometry(hx*2+0.08,hy*2+0.08,hz*2+0.08,4,4,4);
+  } else if(m.shape==='cylinder'){
+    geo=new THREE.CylinderGeometry(s*0.64,s*0.64,s*2.6,24,4);
+  } else if(m.shape==='sphere'){
+    geo=new THREE.SphereGeometry(s*1.02,20,16);
+  } else if(m.shape==='cone'){
+    geo=new THREE.ConeGeometry(s*1.22,s*2.56,16,4);
+  } else {
+    geo=new THREE.BoxGeometry(s*1.2,s*2.3,s*1.2,4,4,4);
+  }
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.55,side:THREE.FrontSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.frustumCulled=false;
+  // Attach to model group so it moves/rotates with it
+  m.grp.add(mesh);
+  return mesh;
+}
+
+function ensureBuildingSurfaceMeshes(){
+  // Add meshes for new models
+  for(const m of models){
+    if(!buildingSurfaceMeshes.has(m.id)){
+      const mesh=buildBuildingSurfaceMesh(m);
+      buildingSurfaceMeshes.set(m.id,mesh);
+    }
+  }
+  // Remove meshes for deleted models
+  for(const [id] of buildingSurfaceMeshes){
+    if(!models.find(mm=>mm.id===id)){
+      const mesh=buildingSurfaceMeshes.get(id);
+      if(mesh.parent) mesh.parent.remove(mesh);
+      buildingSurfaceMeshes.delete(id);
+    }
+  }
+}
+
+function updateBuildingSurfaces(){
+  ensureBuildingSurfaceMeshes();
+  const {wx,wz}=getWindDir();
+  for(const m of models){
+    const mesh=buildingSurfaceMeshes.get(m.id);
+    if(!mesh) continue;
+    const pos=mesh.geometry.attributes.position;
+    const n=pos.count;
+    if(!mesh.geometry.attributes.color){
+      mesh.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));
+    }
+    const col=mesh.geometry.attributes.color;
+    // [Fix] Transform local normals to world space using model rotation
+    const rotY=m.grp.rotation.y;
+    const cosR=Math.cos(rotY), sinR=Math.sin(rotY);
+    // Switch material mode for solar
+    const isSolarMode=typeof solarState!=='undefined'&&solarState.surfaceMode!=='wind';
+    if(isSolarMode){
+      mesh.material.blending=THREE.NormalBlending; mesh.material.opacity=0.88;
+    } else {
+      mesh.material.blending=THREE.AdditiveBlending; mesh.material.opacity=0.55;
+    }
+    mesh.material.needsUpdate=true;
+    for(let vi=0;vi<n;vi++){
+      const lx=pos.getX(vi), ly=pos.getY(vi), lz=pos.getZ(vi);
+      let nx,ny,nz;
+      if(m.shape==='mesh'&&mesh.geometry.attributes.normal){
+        const norm=mesh.geometry.attributes.normal;
+        nx=norm.getX(vi);ny=norm.getY(vi);nz=norm.getZ(vi);
+        const nl2=Math.sqrt(nx*nx+ny*ny+nz*nz)+1e-6;nx/=nl2;ny/=nl2;nz/=nl2;
+      } else {
+        const nl=Math.sqrt(lx*lx+ly*ly+lz*lz)+1e-6;
+        nx=lx/nl;ny=ly/nl;nz=lz/nl;
+      }
+      // [Fix] Rotate local normal → world space
+      const wnx=nx*cosR+nz*sinR;
+      const wnz=-nx*sinR+nz*cosR;
+      const dot=wnx*wx+wnz*wz;
+      const windward=Math.max(0,-dot);
+      const leeward =Math.max(0, dot);
+
+      // [Fix] Rotate local position → world space for CFD sampling
+      const wpx=m.grp.position.x+lx*cosR+lz*sinR;
+      const wpz=m.grp.position.z-lx*sinR+lz*cosR;
+      const cfgP=sampleFieldWorldL(cfdLayers.p,_activeLayer,wpx,wpz);
+      const pNorm=clamp(cfgP/(cfdState.maxPressure*0.8+0.01),-1,1);
+      const pressureBoost=Math.max(0, pNorm)*0.45;
+      const wakeBoost    =Math.max(0,-pNorm)*0.35;
+
+      const r=windward*(0.95+pressureBoost) + leeward*0.04;
+      const g=windward*(0.38+pressureBoost*0.2) + leeward*0.08;
+      const b=windward*0.04 + leeward*(0.75+wakeBoost);
+
+      col.array[vi*3]  =Math.min(1,r);
+      col.array[vi*3+1]=Math.min(1,g);
+      col.array[vi*3+2]=Math.min(1,b);
+    }
+    col.needsUpdate=true;
+    mesh.visible=true;
+  }
+}
+
+function updatePressureField(){
+  if(!modes.pressure||!pressureMeshes.length)return;
+  const pm=pressureMeshes[0];
+  const pos=pm.geometry.attributes.position;
+  const n=pos.count;
+  const colArr=new Float32Array(n*3);
+  const pScale=Math.max(cfdState.maxPressure,0.05);
+  const vortScale=Math.max(cfdState.maxVort,0.05);
+  // Read from active display layer
+  const base=_activeLayer*CFD_SIZE;
+  for(let i=0;i<n;i++){
+    const px=pos.getX(i),pz=pos.getY(i);
+    const p=sampleFieldWorldL(cfdLayers.p,_activeLayer,px,pz);
+    const vort=Math.abs(sampleFieldWorldL(cfdLayers.vort,_activeLayer,px,pz));
+    const t=clamp(p/pScale,-1,1);
+    const wake=clamp(vort/vortScale,0,1);
+    let r,g,b;
+    if(t>=0){r=0.45+0.55*t;g=0.25+0.2*(1-t);b=0.92-0.75*t;}
+    else{const nt=-t;r=0.12+0.1*nt;g=0.45+0.35*nt;b=0.85+0.1*nt;}
+    r=Math.min(1,r+wake*0.15);b=Math.min(1,b+wake*0.08);
+    colArr[i*3]=r;colArr[i*3+1]=g;colArr[i*3+2]=b;
+  }
+  pm.geometry.setAttribute('color',new THREE.BufferAttribute(colArr,3));
+  pm.geometry.attributes.color.needsUpdate=true;
+}
+
+// ======= VELOCITY VECTORS =======
+let vectorArrows=[];
+function buildVectors(){
+  vectorArrows.forEach(g=>scene.remove(g));vectorArrows=[];
+  if(!modes.vectors)return;
+  const grid=6;
+  for(let xi=-grid;xi<=grid;xi+=2)for(let zi=-grid;zi<=grid;zi+=2){
+    const grp=new THREE.Group();
+    const lineMat=new THREE.MeshBasicMaterial({color:0x5599dd,transparent:true,opacity:0.55});
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1,5),lineMat);
+    const head=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.4,6),lineMat);
+    head.position.y=0.7;
+    grp.add(stem);grp.add(head);
+    grp.position.set(xi,0,zi);
+    scene.add(grp);
+    vectorArrows.push(grp);
+  }
+}
+buildVectors();
+
+function updateVectors(){
+  if(!modes.vectors)return;
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream,0.5);
+  vectorArrows.forEach(grp=>{
+    const x=grp.position.x,z=grp.position.z;
+    const{vx,vz:vfz}=flowVelocity(x,0,z,wx,wz,spd);
+    const totalVx=wx*spd+vx, totalVz=wz*spd+vfz;
+    const totalSpd=Math.sqrt(totalVx*totalVx+totalVz*totalVz);
+    grp.rotation.set(0,Math.atan2(totalVx,totalVz),0);
+    grp.scale.y=Math.max(0.3,totalSpd/spd);
+    const tc=Math.min(totalSpd/spd/1.5,1);
+    const col=new THREE.Color().setHSL(0.6-tc*0.6,1,0.55);
+    grp.children.forEach(c=>c.material.color.copy(col));
+  });
+}
+// ======= STREAMLINES =======
+let streamLines=[];
+let streamLineGeos=[];   // keep geo refs for dynamic position updates
+let streamLineCols=[];   // keep col refs
+let streamLineSeeds=[];  // seed points per line
+let streamLinePhases=[]; // animation phase per line (0..1)
+let streamLineLast=0;    // last rebuild time
+const SL_STEPS=600;      // long enough to follow wake far downstream
+const SL_DT=0.20;        // integration step size (world units)
+
+function traceStreamline(sx,sy,sz,wx,wz,spd,steps){
+  const pts=[];const cols=[];
+  let x=sx,y=sy,z=sz;
+  for(let step=0;step<steps;step++){
+    pts.push(x,y,z);
+    const {vx,vy,vz,stagnationBrake}=flowVelocity(x,y,z,wx,wz,spd);
+    const tvx=(wx*spd+vx)*stagnationBrake;
+    const tvy=vy;
+    const tvz=(wz*spd+vz)*stagnationBrake;
+    const localSpd=Math.sqrt(tvx*tvx+tvy*tvy+tvz*tvz);
+    // Speed-based hue: slow=cyan(0.55), mid=violet(0.75), fast=orange(0.08)
+    const t=Math.min(localSpd/(spd*1.4),1);
+    let r,g,b;
+    if(t<0.33){const f=t/0.33; r=0.05+f*0.2; g=0.7+f*0.1; b=1.0;}
+    else if(t<0.66){const f=(t-0.33)/0.33; r=0.25+f*0.55; g=0.8-f*0.5; b=1.0-f*0.6;}
+    else{const f=(t-0.66)/0.34; r=0.8+f*0.2; g=0.3-f*0.2; b=0.4-f*0.35;}
+    cols.push(r,g,b);
+    x+=tvx*SL_DT; y+=tvy*SL_DT; z+=tvz*SL_DT;
+    if(y<GROUND_Y+0.05) y=GROUND_Y+0.05;
+    if(Math.abs(x)>BOUND||y>BOUND*1.1||Math.abs(z)>BOUND) break;
+  }
+  return {pts,cols};
+}
+
+function buildStreamlineObjects(count){
+  streamLines.forEach(l=>{scene.remove(l);l.geometry.dispose();});
+  streamLines=[];streamLineGeos=[];streamLineCols=[];
+  for(let i=0;i<count;i++){
+    const posArr=new Float32Array(SL_STEPS*3);
+    const colArr=new Float32Array(SL_STEPS*3);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(posArr,3));
+    geo.setAttribute('color',new THREE.BufferAttribute(colArr,3));
+    geo.setDrawRange(0,0);
+    const mat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false});
+    const line=new THREE.Line(geo,mat);
+    line.frustumCulled=false;
+    scene.add(line);
+    streamLines.push(line);
+    streamLineGeos.push(geo);
+    streamLineCols.push(colArr);
+  }
+}
+
+function rebuildStreamlines(){
+  streamLines.forEach(l=>{scene.remove(l);l.geometry.dispose();});
+  streamLines=[];streamLineGeos=[];streamLineCols=[];streamLineSeeds=[];streamLinePhases=[];
+  if(!modes.streamlines)return;
+
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream,0.5);
+  const px=-wz, pz=wx; // perpendicular axis
+
+  const perLayer=parseInt(document.getElementById('s-slden').value)||5;
+  const half=Math.floor(perLayer/2);
+
+  const maxTop=models.reduce((acc,m)=>Math.max(acc,modelTopY(m)),GROUND_Y+4.2);
+  const midY=GROUND_Y+(maxTop-GROUND_Y)*0.55;
+  const topY=maxTop+0.9;
+
+  // === Regular upstream seeds (3 layers) ===
+  const layers=[
+    {y:GROUND_Y+0.4,  color:0x44ddff},
+    {y:midY,          color:0xaa88ff},
+    {y:topY,          color:0xff8844},
+  ];
+  layers.forEach(layer=>{
+    for(let si=-half;si<=half;si++){
+      const spread=(perLayer>1?(si/half):0)*BOUND*0.82;
+      streamLineSeeds.push({
+        x:-wx*BOUND*0.92+px*spread, y:layer.y, z:-wz*BOUND*0.92+pz*spread,
+        phase:Math.random()
+      });
+    }
+  });
+
+  // === Wake seeds — seeded right behind each building to trace vortex paths ===
+  for(const m of models){
+    const bx=m.grp.position.x, bz=m.grp.position.z;
+    const hw=modelHalfWidth(m), hh=modelHalfHeight(m);
+    const topYm=modelTopY(m);
+    // Place 6 wake seeds just behind the leeward face, at various heights & lateral offsets
+    const wakeOffsets=[
+      {dx:wx*hw*1.3+px*0,      dy:GROUND_Y+0.4,  dz:wz*hw*1.3},
+      {dx:wx*hw*1.3+px*hw*0.6, dy:GROUND_Y+0.4,  dz:wz*hw*1.3+pz*hw*0.6},
+      {dx:wx*hw*1.3-px*hw*0.6, dy:GROUND_Y+0.4,  dz:wz*hw*1.3-pz*hw*0.6},
+      {dx:wx*hw*1.5+px*0,      dy:topYm*0.6,     dz:wz*hw*1.5},
+      {dx:wx*hw*1.5+px*hw*0.5, dy:topYm*0.6,     dz:wz*hw*1.5+pz*hw*0.5},
+      {dx:wx*hw*1.8+px*0,      dy:topYm+0.6,     dz:wz*hw*1.8},
+    ];
+    wakeOffsets.forEach(o=>{
+      streamLineSeeds.push({x:bx+o.dx, y:o.dy, z:bz+o.dz, phase:Math.random(), isWake:true});
+    });
+  }
+
+  streamLineSeeds.forEach(()=>{
+    streamLinePhases.push(Math.random());
+    const posArr=new Float32Array(SL_STEPS*3);
+    const colArr=new Float32Array(SL_STEPS*3);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(posArr,3));
+    geo.setAttribute('color',new THREE.BufferAttribute(colArr,3));
+    geo.setDrawRange(0,0);
+    const mat=new THREE.LineBasicMaterial({
+      vertexColors:true,transparent:true,
+      opacity:0.92,
+      blending:THREE.AdditiveBlending,depthWrite:false
+    });
+    const line=new THREE.Line(geo,mat);
+    line.frustumCulled=false;
+    scene.add(line);
+    streamLines.push(line);
+    streamLineGeos.push(geo);
+    streamLineCols.push(colArr);
+  });
+  streamLineLast=simT;
+}
+
+// Dynamic update — retrace all streamlines every ~1.5s so they follow CFD changes
+function updateStreamlines(){
+  if(!modes.streamlines||!streamLines.length)return;
+  // Stagger updates: retrace a fraction each frame for smooth refresh
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream,0.5);
+  const batchSize=Math.max(1,Math.ceil(streamLines.length/45)); // spread over ~45 frames
+  const startIdx=Math.floor(simT*45)%streamLines.length;
+  for(let bi=0;bi<batchSize;bi++){
+    const i=(startIdx+bi)%streamLines.length;
+    if(!streamLineSeeds[i])continue;
+    const seed=streamLineSeeds[i];
+    const {pts,cols}=traceStreamline(seed.x,seed.y,seed.z,wx,wz,spd,SL_STEPS);
+    const count=pts.length/3;
+    const geo=streamLineGeos[i];
+    const posAttr=geo.attributes.position;
+    const colAttr=geo.attributes.color;
+    for(let j=0;j<pts.length;j++) posAttr.array[j]=pts[j];
+    for(let j=0;j<cols.length;j++) colAttr.array[j]=cols[j];
+    geo.setDrawRange(0,count);
+    posAttr.needsUpdate=true;
+    colAttr.needsUpdate=true;
+  }
+}
+
+// ======= MODEL ANIMATION =======
+function updateModels(t,dt){
+  for(const m of models){
+    if(m.spin>0)m.grp.rotation.y+=m.spin*dt;
+    else m.grp.rotation.y=m.ry*Math.PI/180;
+    if(m.moveSpeed>0){
+      const phase=t*m.moveSpeed+m.phase;
+      const amp=m.moveAmp;
+      if(m.moveAxis==='x')m.grp.position.set(m.baseX+Math.sin(phase)*amp,m.baseY,m.baseZ);
+      else if(m.moveAxis==='z')m.grp.position.set(m.baseX,m.baseY,m.baseZ+Math.sin(phase)*amp);
+      else if(m.moveAxis==='y')m.grp.position.set(m.baseX,m.baseY+Math.sin(phase)*amp*0.4,m.baseZ);
+      else m.grp.position.set(m.baseX+Math.cos(phase)*amp,m.baseY,m.baseZ+Math.sin(phase)*amp);
+    } else {
+      m.grp.position.set(m.baseX,m.baseY,m.baseZ);
+    }
+  }
+}
+
+// ======= CONTROLS =======
+function bindW(id,vid,key,suf,cb){
+  const el=document.getElementById(id);
+  el.addEventListener('input',()=>{
+    const v=parseFloat(el.value);
+    if(key==='cnt')buildParticles(v);
+    else if(key==='trail')trailAlpha=v;
+    else if(key==='gust')gustMult=v;
+    else if(key==='turb')turbScale=v;
+    // Bug3 Fix: use toFixed(1) for gust, integer for cnt, toFixed(2) for others
+    const display=key==='cnt'?Math.round(v).toString():key==='gust'?v.toFixed(1):v.toFixed(2);
+    document.getElementById(vid).textContent=display+(suf||'');
+    if(cb)cb(v);
+  });
+}
+bindW('s-trb','v-trb','turb','');
+bindW('s-gust','v-gust','gust','×');
+bindW('s-cnt','v-cnt','cnt','');
+bindW('s-trail','v-trail','trail','');
+
+// ======= ORBIT =======
+let drag=false,lx=0,ly=0;
+wrap.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  sph.theta-=(e.clientX-lx)*0.007;
+  sph.phi=Math.max(0.08,Math.min(Math.PI-0.08,sph.phi+(e.clientY-ly)*0.007));
+  lx=e.clientX;ly=e.clientY;updateCam();
+});
+wrap.addEventListener('wheel',e=>{
+  sph.r=Math.max(8,Math.min(65,sph.r+e.deltaY*0.05));
+  updateCam();e.preventDefault();
+},{passive:false});
+let lt=null;
+wrap.addEventListener('touchstart',e=>{if(e.touches.length===1)lt=e.touches[0];});
+wrap.addEventListener('touchmove',e=>{
+  if(e.touches.length===1&&lt){
+    sph.theta-=(e.touches[0].clientX-lt.clientX)*0.01;
+    sph.phi=Math.max(0.08,Math.min(Math.PI-0.08,sph.phi+(e.touches[0].clientY-lt.clientY)*0.01));
+    lt=e.touches[0];updateCam();
+  }
+  e.preventDefault();
+},{passive:false});
+
+// Add default building
+addModel('cube',3,'#1a3a6e');
+
+// ======= RENDER LOOP =======
+let prev=null,pCount=2000;
+function animate(ts){
+  requestAnimationFrame(animate);
+  const now=ts/1000,dt=prev?Math.min(now-prev,0.05):0.016;
+  prev=now;simT+=dt;
+
+  const cnt=parseInt(document.getElementById('s-cnt').value)||2000;
+  if(cnt!==pCount){buildParticles(cnt);pCount=cnt;}
+
+  updateModels(simT,dt);
+  const {wx,wz}=getWindDir();
+  const baseSpd=Math.max(windReal.speed,1);
+  const gustFactor=1+0.25*Math.sin(simT*0.7)+0.15*Math.sin(simT*2.2);
+  const effSpd=baseSpd*Math.min(gustFactor*gustMult,gustMult*1.3);
+  updateLayerYPositions();
+  updateCFD(dt,wx,wz,effSpd);
+  updateParticles(dt,cnt,effSpd);
+  updatePressureField();
+  updateVectors();
+  updateBuildingSurfaces();
+  updateStreamlines();
+  if(typeof updateSlicePlane==='function')updateSlicePlane();
+  if(typeof updateSolarSim==='function')updateSolarSim();
+
+  particleMesh.visible=modes.particles;
+  trailLines.forEach(l=>l.visible=modes.particles);
+  pressureMeshes.forEach(m=>m.visible=modes.pressure);
+  vectorArrows.forEach(g=>g.visible=modes.vectors);
+  streamLines.forEach(l=>l.visible=modes.streamlines);
+
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+// ======= SLICE PLANE (Y-Axis draggable cut plane) =======
+let slicePlaneY=0;
+let slicePlaneActive=false;
+let slicePlaneMesh=null;
+let slicePlaneArrows=[];
+
+function buildSlicePlane(){
+  if(slicePlaneMesh){scene.remove(slicePlaneMesh);slicePlaneMesh.geometry.dispose();}
+  slicePlaneArrows.forEach(g=>scene.remove(g));slicePlaneArrows=[];
+  if(!slicePlaneActive)return;
+  const segments=20;
+  const geo=new THREE.PlaneGeometry(BOUND*2,BOUND*2,segments,segments);
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.40,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  slicePlaneMesh=new THREE.Mesh(geo,mat);
+  slicePlaneMesh.rotation.x=-Math.PI/2;
+  slicePlaneMesh.position.y=slicePlaneY;
+  slicePlaneMesh.frustumCulled=false;
+  scene.add(slicePlaneMesh);
+  const arrowGrid=7;
+  for(let xi=-arrowGrid;xi<=arrowGrid;xi+=2)for(let zi=-arrowGrid;zi<=arrowGrid;zi+=2){
+    const grp=new THREE.Group();
+    const mat2=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65});
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.8,4),mat2);
+    const head=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.32,5),mat2);
+    head.position.y=0.56;grp.add(stem);grp.add(head);
+    grp.position.set(xi,slicePlaneY,zi);
+    grp.frustumCulled=false;
+    scene.add(grp);
+    slicePlaneArrows.push(grp);
+  }
+}
+
+function updateSlicePlane(){
+  if(!slicePlaneActive||!slicePlaneMesh)return;
+  slicePlaneMesh.position.y=slicePlaneY;
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream,0.5);
+  const pos=slicePlaneMesh.geometry.attributes.position;
+  const n=pos.count;
+  const colArr=new Float32Array(n*3);
+  const pScale=Math.max(cfdState.maxPressure,0.05);
+  const vortScale=Math.max(cfdState.maxVort,0.05);
+  const layer=getBestLayer(slicePlaneY);
+  for(let i=0;i<n;i++){
+    const px=pos.getX(i),pz=pos.getY(i);
+    const p=sampleFieldWorldL(cfdLayers.p,layer,px,pz);
+    const vort=Math.abs(sampleFieldWorldL(cfdLayers.vort,layer,px,pz));
+    const t=clamp(p/pScale,-1,1);
+    const wake=clamp(vort/vortScale,0,1);
+    let r,g,b;
+    if(t>=0){r=0.55+0.45*t;g=0.22+0.18*(1-t);b=0.85-0.7*t;}
+    else{const nt=-t;r=0.08+0.12*nt;g=0.5+0.3*nt;b=0.9+0.08*nt;}
+    r=Math.min(1,r+wake*0.18);b=Math.min(1,b+wake*0.1);
+    colArr[i*3]=r;colArr[i*3+1]=g;colArr[i*3+2]=b;
+  }
+  if(!slicePlaneMesh.geometry.attributes.color){
+    slicePlaneMesh.geometry.setAttribute('color',new THREE.BufferAttribute(colArr,3));
+  } else {
+    slicePlaneMesh.geometry.attributes.color.array.set(colArr);
+    slicePlaneMesh.geometry.attributes.color.needsUpdate=true;
+  }
+  slicePlaneArrows.forEach(grp=>{
+    grp.position.y=slicePlaneY;
+    const x=grp.position.x,z=grp.position.z;
+    const {vx,vz:vfz}=flowVelocity(x,slicePlaneY,z,wx,wz,spd);
+    const totalVx=wx*spd+vx,totalVz=wz*spd+vfz;
+    const totalSpd=Math.sqrt(totalVx*totalVx+totalVz*totalVz);
+    grp.rotation.set(0,Math.atan2(totalVx,totalVz),0);
+    grp.scale.y=Math.max(0.3,totalSpd/spd*0.9);
+    const tc=Math.min(totalSpd/spd/1.5,1);
+    const col=new THREE.Color().setHSL(0.6-tc*0.6,1,0.65);
+    grp.children.forEach(c=>c.material.color.copy(col));
+  });
+}
+
+const sliceTrack=document.getElementById('slice-track');
+const sliceThumb=document.getElementById('slice-thumb');
+const sliceYVal=document.getElementById('slice-y-val');
+const ylayerBadge=document.getElementById('ylayer-badge');
+const ylayerVal=document.getElementById('ylayer-val');
+let sliceDragging=false;
+
+function sliceThumbToY(pct){return GROUND_Y+(1-pct)*(BOUND-GROUND_Y);}
+function sliceYToPct(y){return 1-(y-GROUND_Y)/(BOUND-GROUND_Y);}
+function setSliceY(y){
+  slicePlaneY=clamp(y,GROUND_Y,BOUND*0.92);
+  const pct=sliceYToPct(slicePlaneY);
+  sliceThumb.style.top=(pct*100)+'%';
+  const display=Math.round(slicePlaneY-GROUND_Y)+'m';
+  sliceYVal.textContent=display;
+  if(ylayerVal)ylayerVal.textContent=display;
+  _activeLayer=getBestLayer(slicePlaneY);
+}
+setSliceY(GROUND_Y+2);
+
+sliceThumb.addEventListener('mousedown',e=>{sliceDragging=true;e.preventDefault();});
+window.addEventListener('mouseup',()=>{sliceDragging=false;});
+window.addEventListener('mousemove',e=>{
+  if(!sliceDragging)return;
+  const rect=sliceTrack.getBoundingClientRect();
+  const pct=clamp((e.clientY-rect.top)/rect.height,0,1);
+  setSliceY(sliceThumbToY(pct));
+});
+sliceTrack.addEventListener('click',e=>{
+  const rect=sliceTrack.getBoundingClientRect();
+  const pct=clamp((e.clientY-rect.top)/rect.height,0,1);
+  setSliceY(sliceThumbToY(pct));
+});
+
+document.getElementById('btn-slice').addEventListener('click',()=>{
+  slicePlaneActive=!slicePlaneActive;
+  document.getElementById('btn-slice').classList.toggle('on',slicePlaneActive);
+  document.getElementById('slice-panel').classList.toggle('show',slicePlaneActive);
+  if(ylayerBadge)ylayerBadge.style.display=slicePlaneActive?'block':'none';
+  buildSlicePlane();
+  if(!slicePlaneActive)_activeLayer=getBestLayer(GROUND_Y+1.2);
+});
+
+// ======= BUILDING CLICK — wind pressure tooltip =======
+let buildingClickMode=false;
+const bldgTip=document.getElementById('bldg-tip');
+const buildingRaycaster=new THREE.Raycaster();
+const buildingMouse=new THREE.Vector2();
+
+wrap.addEventListener('click',e=>{
+  if(!buildingClickMode)return;
+  const rect=wrap.getBoundingClientRect();
+  const cw=wrap.clientWidth-210;
+  const clickX=e.clientX-rect.left;
+  if(clickX>cw)return;
+  buildingMouse.x=(clickX/cw)*2-1;
+  buildingMouse.y=-((e.clientY-rect.top)/wrap.clientHeight)*2+1;
+  buildingRaycaster.setFromCamera(buildingMouse,camera);
+  const meshes=[];
+  models.forEach(m=>{m.grp.children.forEach(c=>{if(c.isMesh&&!c.material.wireframe)meshes.push({mesh:c,model:m});});});
+  let hit=null;
+  for(const {mesh,model} of meshes){
+    const intersects=buildingRaycaster.intersectObject(mesh);
+    if(intersects.length>0){hit={point:intersects[0].point,model};break;}
+  }
+  if(!hit){bldgTip.classList.remove('show');return;}
+  const {point,model}=hit;
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream,0.5);
+  const bx=model.grp.position.x,bz=model.grp.position.z;
+  const hw=modelHalfWidth(model), hh=modelHalfHeight(model);
+  const sampleY=GROUND_Y+hh*0.6;
+  const windwardPgrid=sampleFieldWorldY(cfdLayers.p,bx-wx*hw*0.9,sampleY,bz-wz*hw*0.9);
+  const leewardPgrid=sampleFieldWorldY(cfdLayers.p,bx+wx*hw*1.5,sampleY,bz+wz*hw*1.5);
+  // Convert dimensionless grid pressure → physical Pa
+  const windwardP = cfdPaToPa(windwardPgrid, spd);
+  const leewardP  = cfdPaToPa(leewardPgrid,  spd);
+  const pressureDiff=windwardP-leewardP;
+  const {vx,vy,vz,wake}=flowVelocity(point.x,point.y,point.z,wx,wz,spd);
+  const localSpd=Math.sqrt((wx*spd+vx)**2+vy**2+(wz*spd+vz)**2);
+  const pScale=Math.max(cfdState.maxPressure,0.05);
+  const windwardNorm=clamp((windwardP)/pScale,-1,1);
+  const pct=clamp((windwardNorm+1)/2*100,0,100);
+  document.getElementById('bt-name').textContent=snames[model.shape]||'建築';
+  document.getElementById('bt-wind').textContent=(windwardP>=0?'+':'')+windwardP.toFixed(1)+' Pa';
+  document.getElementById('bt-lee').textContent=(pressureDiff>=0?'ΔP+':'ΔP')+pressureDiff.toFixed(1)+' Pa';
+  document.getElementById('bt-spd').textContent=(localSpd*3.6).toFixed(1)+' km/h';
+  document.getElementById('bt-vort').textContent=Math.round(wake*100)+'%';
+  document.getElementById('bt-pbar').style.width=pct+'%';
+  document.getElementById('bt-pbar').style.background=windwardP>0?'linear-gradient(to right,#ffb74d,#ef5350)':'linear-gradient(to right,#4fc3f7,#7986cb)';
+  let tx=e.clientX-rect.left+14,ty=e.clientY-rect.top-20;
+  if(tx+155>cw)tx=e.clientX-rect.left-160;
+  if(ty<0)ty=4;
+  bldgTip.style.left=tx+'px';bldgTip.style.top=ty+'px';
+  bldgTip.classList.add('show');
+});
+
+document.getElementById('btn-bldgclick').addEventListener('click',()=>{
+  buildingClickMode=!buildingClickMode;
+  document.getElementById('btn-bldgclick').classList.toggle('on',buildingClickMode);
+  document.getElementById('status').textContent=buildingClickMode?'點擊建築查詢風壓數值':'拖曳旋轉 · 滾輪縮放';
+  if(!buildingClickMode)bldgTip.classList.remove('show');
+  wrap.style.cursor=buildingClickMode?'pointer':'default';
+});
+wrap.addEventListener('mousedown',()=>{if(!buildingClickMode)bldgTip.classList.remove('show');});
+
+document.getElementById('cfd-layers').addEventListener('change',()=>{
+  updateLayerYPositions();
+  _activeLayer=getBestLayer(slicePlaneY||GROUND_Y+1.2);
+});
+
+// ======= WIND ROSE =======
+const wrCanvas=document.getElementById('windrose-canvas');
+const wrCtx=wrCanvas.getContext('2d');
+const WR_HISTORY=[];
+const WR_BINS=16;
+const WR_MAX_SAMPLES=200;
+let wrBinCounts=new Array(WR_BINS).fill(0);
+let wrBinSpeed=new Array(WR_BINS).fill(0);
+
+function updateWindRose(){
+  const dir=windReal.dir;
+  const spd=windReal.speed*3.6;
+  const bin=Math.round(dir/(360/WR_BINS))%WR_BINS;
+  wrBinCounts[bin]++;
+  wrBinSpeed[bin]+=spd;
+  WR_HISTORY.push({dir,spd,t:simT});
+  if(WR_HISTORY.length>WR_MAX_SAMPLES){
+    const old=WR_HISTORY.shift();
+    const ob=Math.round(old.dir/(360/WR_BINS))%WR_BINS;
+    wrBinCounts[ob]=Math.max(0,wrBinCounts[ob]-1);
+    wrBinSpeed[ob]=Math.max(0,wrBinSpeed[ob]-old.spd);
+  }
+  drawWindRose();
+}
+
+function drawWindRose(){
+  const W=130,H=130,cx=W/2,cy=H/2,maxR=50;
+  wrCtx.clearRect(0,0,W,H);
+  const max=Math.max(...wrBinCounts,1);
+  const cardinals=['N','NE','E','SE','S','SW','W','NW'];
+  wrCtx.strokeStyle='rgba(255,255,255,0.06)';wrCtx.lineWidth=0.5;
+  [0.25,0.5,0.75,1].forEach(f=>{wrCtx.beginPath();wrCtx.arc(cx,cy,maxR*f,0,Math.PI*2);wrCtx.stroke();});
+  for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2;wrCtx.beginPath();wrCtx.moveTo(cx,cy);wrCtx.lineTo(cx+Math.cos(a)*maxR,cy+Math.sin(a)*maxR);wrCtx.stroke();}
+  for(let i=0;i<WR_BINS;i++){
+    const f=wrBinCounts[i]/max;
+    const avgSpd=wrBinCounts[i]>0?wrBinSpeed[i]/wrBinCounts[i]/30:0;
+    const a0=(i-0.5)*(2*Math.PI/WR_BINS)-Math.PI/2;
+    const a1=(i+0.5)*(2*Math.PI/WR_BINS)-Math.PI/2;
+    const r=f*maxR;if(r<2)continue;
+    const sc=Math.min(avgSpd,1);
+    const col=`hsl(${210-sc*150},90%,${55+sc*15}%)`;
+    wrCtx.beginPath();wrCtx.moveTo(cx,cy);wrCtx.arc(cx,cy,r,a0,a1);wrCtx.closePath();
+    wrCtx.fillStyle=col+'cc';wrCtx.fill();
+    wrCtx.strokeStyle=col;wrCtx.lineWidth=0.5;wrCtx.stroke();
+  }
+  wrCtx.fillStyle='rgba(255,255,255,0.4)';wrCtx.font='9px sans-serif';wrCtx.textAlign='center';wrCtx.textBaseline='middle';
+  cardinals.forEach((d,i)=>{const a=i*Math.PI/4-Math.PI/2;wrCtx.fillText(d,cx+Math.cos(a)*(maxR+10),cy+Math.sin(a)*(maxR+10));});
+  const ca=(windReal.dir-90)*Math.PI/180;
+  wrCtx.strokeStyle='#7fb3f5';wrCtx.lineWidth=1.5;
+  wrCtx.beginPath();wrCtx.moveTo(cx,cy);wrCtx.lineTo(cx+Math.cos(ca)*maxR*0.7,cy+Math.sin(ca)*maxR*0.7);wrCtx.stroke();
+  wrCtx.fillStyle='#7fb3f5';wrCtx.beginPath();wrCtx.arc(cx,cy,2.5,0,Math.PI*2);wrCtx.fill();
+}
+drawWindRose();
+
+// ======= POWER ESTIMATOR =======
+let turbineRated=2000,turbineCutIn=3,turbineRatedSpd=12,turbineCutOut=25;
+function calcPower(spd_ms){
+  if(spd_ms<turbineCutIn||spd_ms>=turbineCutOut)return 0;
+  if(spd_ms>=turbineRatedSpd)return turbineRated;
+  const ratio=(spd_ms-turbineCutIn)/(turbineRatedSpd-turbineCutIn);
+  return turbineRated*Math.pow(ratio,3)*1.05;
+}
+function updatePowerPanel(){
+  const spd=windReal.speed;
+  const pw=calcPower(spd);
+  const eff=turbineRated>0?pw/turbineRated:0;
+  const pct=Math.round(eff*100);
+  const rho=1.225,A=Math.PI*63*63;
+  const availPow=0.5*rho*A*Math.pow(Math.max(spd,0.1),3)/1000;
+  const cp=availPow>0?Math.min(pw/availPow,0.593).toFixed(3):0;
+  document.getElementById('pw-kw').textContent=pw>=1000?`${(pw/1000).toFixed(2)} MW`:`${Math.round(pw)} kW`;
+  document.getElementById('pw-sub').textContent=`額定 ${turbineRated>=1000?(turbineRated/1000)+'MW':turbineRated+'kW'} 風機`;
+  document.getElementById('pw-fill').style.width=pct+'%';
+  document.getElementById('pw-eff').textContent=pct+'%';
+  document.getElementById('pw-cp').textContent=cp;
+}
+document.getElementById('turbine-rated').addEventListener('change',e=>{turbineRated=parseInt(e.target.value);updatePowerPanel();});
+['t-cutin','t-rated','t-cutout'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',e=>{
+    const v=parseFloat(e.target.value);
+    if(id==='t-cutin'){turbineCutIn=v;document.getElementById('v-cutin').textContent=v+'m/s';}
+    else if(id==='t-rated'){turbineRatedSpd=v;document.getElementById('v-rated').textContent=v+'m/s';}
+    else{turbineCutOut=v;document.getElementById('v-cutout').textContent=v+'m/s';}
+    updatePowerPanel();
+  });
+});
+
+// ======= HISTORY CHART =======
+const histCanvas=document.getElementById('hist-canvas');
+const histCtx=histCanvas.getContext('2d');
+const HIST_LEN=120;
+const spdHistory=[];
+const gustHistory=[];
+function pushHistory(){
+  spdHistory.push(windReal.speed*3.6);
+  gustHistory.push(windReal.gust*3.6);
+  if(spdHistory.length>HIST_LEN){spdHistory.shift();gustHistory.shift();}
+  drawHistChart();
+}
+function drawHistChart(){
+  const W=200,H=55;
+  histCtx.clearRect(0,0,W,H);
+  if(spdHistory.length<2)return;
+  const max=Math.max(...gustHistory,1)*1.1;
+  histCtx.strokeStyle='rgba(255,255,255,0.05)';histCtx.lineWidth=0.5;
+  [0.25,0.5,0.75].forEach(f=>{
+    const y=H-f*H;
+    histCtx.beginPath();histCtx.moveTo(0,y);histCtx.lineTo(W,y);histCtx.stroke();
+    histCtx.fillStyle='rgba(255,255,255,0.2)';histCtx.font='8px sans-serif';histCtx.textAlign='left';histCtx.textBaseline='middle';
+    histCtx.fillText((max*f).toFixed(0),2,y);
+  });
+  histCtx.beginPath();histCtx.strokeStyle='rgba(239,83,80,0.5)';histCtx.lineWidth=1;
+  gustHistory.forEach((v,i)=>{const x=i/(HIST_LEN-1)*W,y=H-v/max*H;i===0?histCtx.moveTo(x,y):histCtx.lineTo(x,y);});
+  histCtx.stroke();
+  histCtx.beginPath();histCtx.strokeStyle='#7fb3f5';histCtx.lineWidth=1.5;
+  spdHistory.forEach((v,i)=>{const x=i/(HIST_LEN-1)*W,y=H-v/max*H;i===0?histCtx.moveTo(x,y):histCtx.lineTo(x,y);});
+  histCtx.stroke();
+  histCtx.lineTo(W,H);histCtx.lineTo(0,H);histCtx.closePath();
+  histCtx.fillStyle='rgba(127,179,245,0.08)';histCtx.fill();
+  const cur=spdHistory[spdHistory.length-1];
+  histCtx.fillStyle='#7fb3f5';histCtx.font='bold 10px sans-serif';histCtx.textAlign='right';histCtx.textBaseline='top';
+  histCtx.fillText(cur.toFixed(1)+' km/h',W-2,2);
+}
+
+// ======= PROBE MODE =======
+let probeMode=false;
+const probeInfo=document.getElementById('probe-info');
+const raycaster2=new THREE.Raycaster();
+const mouse2=new THREE.Vector2();
+wrap.addEventListener('click',e=>{
+  if(!probeMode)return;
+  const rect=wrap.getBoundingClientRect();
+  const cw=wrap.clientWidth-210;
+  const clickX=e.clientX-rect.left;
+  if(clickX>cw)return; // click landed on side panel, ignore
+  mouse2.x=(clickX/cw)*2-1;
+  mouse2.y=-((e.clientY-rect.top)/wrap.clientHeight)*2+1;
+  raycaster2.setFromCamera(mouse2,camera);
+  const pt=raycaster2.ray.origin.clone().addScaledVector(raycaster2.ray.direction,sph.r*0.4);
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(windReal.speed,1);
+  const {vx,vy,vz,wake}=flowVelocity(pt.x,pt.y,pt.z,wx,wz,spd);
+  const totalSpd=Math.sqrt((wx*spd+vx)**2+vy**2+(wz*spd+vz)**2);
+  document.getElementById('pr-pos').textContent=`(${pt.x.toFixed(1)},${pt.y.toFixed(1)},${pt.z.toFixed(1)})`;
+  document.getElementById('pr-spd').textContent=`${(totalSpd*3.6).toFixed(1)} km/h`;
+  document.getElementById('pr-vort').textContent=`${Math.round(wake*100)}%`;
+  probeInfo.style.left=(e.clientX-rect.left)+'px';
+  probeInfo.style.top=(e.clientY-rect.top-70)+'px';
+  probeInfo.style.transform='none';
+  probeInfo.classList.add('show');
+});
+
+// ======= TOOL BUTTONS =======
+document.getElementById('btn-windrose').addEventListener('click',()=>{
+  document.getElementById('windrose-wrap').classList.toggle('show');
+  document.getElementById('btn-windrose').classList.toggle('on');
+});
+document.getElementById('btn-power').addEventListener('click',()=>{
+  const show=!document.getElementById('power-panel').classList.contains('show');
+  document.getElementById('power-panel').classList.toggle('show',show);
+  document.getElementById('turbine-sec').style.display=show?'block':'none';
+  document.getElementById('btn-power').classList.toggle('on',show);
+  if(show)updatePowerPanel();
+});
+document.getElementById('btn-hist').addEventListener('click',()=>{
+  document.getElementById('hist-panel').classList.toggle('show');
+  document.getElementById('btn-hist').classList.toggle('on');
+});
+document.getElementById('btn-probe').addEventListener('click',()=>{
+  probeMode=!probeMode;
+  document.getElementById('btn-probe').classList.toggle('on',probeMode);
+  document.getElementById('status').textContent=probeMode?'點擊場景取得探針數據':'拖曳旋轉 · 滾輪縮放';
+  if(!probeMode)probeInfo.classList.remove('show');
+  wrap.style.cursor=probeMode?'crosshair':'default';
+});
+document.getElementById('btn-screenshot').addEventListener('click',()=>{
+  renderer.render(scene,camera);
+  const link=document.createElement('a');
+  link.download='wind_sim_'+Date.now()+'.png';
+  link.href=renderer.domElement.toDataURL('image/png');
+  link.click();
+});
+
+// ======= SUSTAINABILITY STATISTICS ENGINE =======
+const sustainData={
+  samples:[],       // m/s readings
+  powerSamples:[],  // kW readings
+  MAX:8760*2        // cap at ~1 year of 30s samples
+};
+
+// Weibull MLE fit: returns {k, lambda}
+function fitWeibull(arr){
+  if(arr.length<4)return{k:2,lambda:5};
+  const n=arr.length;
+  // Filter zeros
+  const v=arr.filter(x=>x>0.2);
+  if(v.length<2)return{k:2,lambda:5};
+  const lnSum=v.reduce((s,x)=>s+Math.log(x),0);
+  const meanLn=lnSum/v.length;
+  // Newton-Raphson for k
+  let k=1.2;
+  for(let iter=0;iter<50;iter++){
+    const kpow=v.map(x=>Math.pow(x,k));
+    const kpowLn=v.map((x,i)=>kpow[i]*Math.log(x));
+    const sumKpow=kpow.reduce((a,b)=>a+b,0);
+    const sumKpowLn=kpowLn.reduce((a,b)=>a+b,0);
+    const f=1/k+meanLn-sumKpowLn/sumKpow;
+    const lnLn=v.map(x=>Math.log(x)*Math.log(x));
+    const sumLnLn=lnLn.reduce((a,b)=>a+b,0);
+    const df=-1/(k*k)-(sumLnLn/sumKpow-(sumKpowLn/sumKpow)**2);
+    const dk=f/df;
+    k-=dk;
+    k=Math.max(0.5,Math.min(k,10));
+    if(Math.abs(dk)<1e-5)break;
+  }
+  const lambda=Math.pow(v.reduce((s,x)=>s+Math.pow(x,k),0)/v.length,1/k);
+  return{k:isFinite(k)?k:2, lambda:isFinite(lambda)?lambda:5};
+}
+
+// Gamma function approximation (Lanczos)
+function gamma(z){
+  const g=7;
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5)return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));
+  z-=1;
+  let x=c[0];
+  for(let i=1;i<g+2;i++)x+=c[i]/(z+i);
+  const t=z+g+0.5;
+  return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+}
+
+// AEP calculation from Weibull (integrate power curve over distribution)
+function calcAEP(k,lambda,turbineRated,cutIn,ratedSpd,cutOut){
+  const HOURS=8760;
+  let aep=0;
+  const steps=100;
+  const vMax=cutOut*1.5;
+  const dv=vMax/steps;
+  for(let i=0;i<steps;i++){
+    const v=(i+0.5)*dv;
+    // Weibull PDF
+    const pdf=(k/lambda)*Math.pow(v/lambda,k-1)*Math.exp(-Math.pow(v/lambda,k));
+    const pw=calcPower(v);
+    aep+=pw*pdf*dv;
+  }
+  return aep*HOURS/1000; // MWh/year
+}
+
+// Weibull P50 median = lambda * (ln2)^(1/k)
+function weibullP50(k,lambda){return lambda*Math.pow(Math.log(2),1/k);}
+
+const wbCanvas=document.getElementById('weibull-canvas');
+const wbCtx=wbCanvas.getContext('2d');
+
+function drawWeibull(k,lambda,samples){
+  const W=240,H=70;
+  wbCtx.clearRect(0,0,W,H);
+  // Histogram from samples
+  const vMax=Math.max(...samples,1)*1.1;
+  const BINS=16;
+  const binW=vMax/BINS;
+  const hist=new Array(BINS).fill(0);
+  samples.forEach(v=>{const b=Math.min(BINS-1,Math.floor(v/binW));hist[b]++;});
+  const histMax=Math.max(...hist,1);
+
+  // Draw histogram bars
+  const bw=W/BINS;
+  hist.forEach((cnt,i)=>{
+    const h=cnt/histMax*(H-10);
+    wbCtx.fillStyle='rgba(127,179,245,0.18)';
+    wbCtx.fillRect(i*bw+1,H-h,bw-2,h);
+  });
+
+  // Draw Weibull PDF curve
+  wbCtx.beginPath();wbCtx.strokeStyle='#7fb3f5';wbCtx.lineWidth=1.5;
+  for(let px=0;px<W;px++){
+    const v=(px/W)*vMax;
+    const pdf=(k/lambda)*Math.pow(Math.max(v,0.001)/lambda,k-1)*Math.exp(-Math.pow(v/lambda,k));
+    const y=H-(pdf/(1/lambda))*H*0.85;
+    px===0?wbCtx.moveTo(px,y):wbCtx.lineTo(px,y);
+  }
+  wbCtx.stroke();
+
+  // X-axis labels
+  wbCtx.fillStyle='rgba(255,255,255,0.25)';wbCtx.font='8px sans-serif';wbCtx.textAlign='center';wbCtx.textBaseline='bottom';
+  [0,Math.round(vMax/2),Math.round(vMax)].forEach(v=>{
+    const px=(v/vMax)*W;
+    wbCtx.fillText(v+'m/s',px,H);
+  });
+}
+
+function updateSustainPanel(){
+  const arr=sustainData.samples;
+  if(arr.length<4)return;
+  const n=arr.length;
+
+  // Basic stats
+  const mean=arr.reduce((a,b)=>a+b,0)/n;
+  const variance=arr.reduce((s,v)=>s+(v-mean)**2,0)/n;
+  const std=Math.sqrt(variance);
+  const ti=mean>0.1?(std/mean*100):0;
+
+  // IEC 61400 TI classification
+  let iecClass='', iecStyle='su-ok';
+  if(ti<10){iecClass='IEC A 級（低亂流）';iecStyle='su-ok';}
+  else if(ti<14){iecClass='IEC B 級（中亂流）';iecStyle='su-warn';}
+  else{iecClass='IEC C 級（高亂流）';iecStyle='su-warn';}
+
+  // Weibull fit
+  const {k,lambda}=fitWeibull(arr);
+  const p50=weibullP50(k,lambda);
+
+  // AEP & CF
+  const aep=calcAEP(k,lambda,turbineRated,turbineCutIn,turbineRatedSpd,turbineCutOut);
+  const cf=turbineRated>0?(aep/(turbineRated/1000*8760)*100):0;
+
+  // Update DOM
+  document.getElementById('su-mean').textContent=mean.toFixed(2);
+  document.getElementById('su-std').textContent=std.toFixed(2);
+  document.getElementById('su-ti').textContent=ti.toFixed(1);
+  const tiEl=document.getElementById('su-ti-iec');
+  tiEl.textContent=iecClass;tiEl.className=iecStyle;
+  document.getElementById('su-cf').textContent=cf.toFixed(1);
+  document.getElementById('su-aep').textContent=aep>=1000?(aep/1000).toFixed(2)+' GWh':(Math.round(aep))+' MWh';
+  document.getElementById('su-aep').style.fontSize=aep>=1000?'13px':'18px';
+  document.getElementById('su-k').textContent=k.toFixed(2);
+  document.getElementById('su-lam').textContent=lambda.toFixed(2);
+  document.getElementById('su-p50').textContent=p50.toFixed(2);
+  document.getElementById('su-sample-cnt').textContent=`累積 ${n} 筆`;
+
+  drawWeibull(k,lambda,arr);
+}
+
+function pushSustainSample(){
+  const spd=windReal.speed; // m/s
+  sustainData.samples.push(spd);
+  sustainData.powerSamples.push(calcPower(spd));
+  if(sustainData.samples.length>sustainData.MAX){
+    sustainData.samples.shift();
+    sustainData.powerSamples.shift();
+  }
+  if(document.getElementById('sustain-panel').classList.contains('show')){
+    updateSustainPanel();
+  }
+}
+
+// CSV export
+document.getElementById('su-btn-csv').addEventListener('click',()=>{
+  const rows=['time_s,wind_speed_ms,power_kw'];
+  sustainData.samples.forEach((v,i)=>{
+    rows.push(`${i*0.5},${v.toFixed(3)},${sustainData.powerSamples[i].toFixed(1)}`);
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`wind_sustain_${Date.now()}.csv`;
+  a.click();
+});
+
+document.getElementById('su-btn-reset').addEventListener('click',()=>{
+  sustainData.samples.length=0;
+  sustainData.powerSamples.length=0;
+  document.getElementById('su-sample-cnt').textContent='累積 0 筆';
+  wbCtx.clearRect(0,0,240,70);
+  ['su-mean','su-std','su-ti','su-cf','su-aep','su-k','su-lam','su-p50'].forEach(id=>{
+    document.getElementById(id).textContent='—';
+  });
+});
+
+document.getElementById('btn-sustain').addEventListener('click',()=>{
+  const panel=document.getElementById('sustain-panel');
+  panel.classList.toggle('show');
+  document.getElementById('btn-sustain').classList.toggle('on');
+  if(panel.classList.contains('show'))updateSustainPanel();
+});
+
+// Periodic update for history & rose
+setInterval(()=>{pushHistory();updateWindRose();updatePowerPanel();pushSustainSample();},500);
+
+// ======= GREEN BUILDING ANALYSIS ENGINE =======
+// Standards: EEWH (Taiwan Green Building), Lawson Criteria, CNS 14621, ISO 7730
+// Pedestrian comfort: Lawson wind comfort criteria (walking activity)
+const LAWSON = [
+  {label:'靜坐休憩', vMax:1.5, grade:'A', color:'rgba(26,58,110,0.85)'},
+  {label:'站立等待', vMax:3.0, grade:'B', color:'rgba(30,120,60,0.85)'},
+  {label:'慢步行走', vMax:5.0, grade:'C', color:'rgba(80,200,120,0.85)'},
+  {label:'快步通行', vMax:7.5, grade:'D', color:'rgba(255,183,77,0.85)'},
+  {label:'不舒適',   vMax:10.0,grade:'E', color:'rgba(239,83,80,0.85)'},
+  {label:'危險區域', vMax:Infinity,grade:'F',color:'rgba(180,20,20,0.95)'},
+];
+
+// EEWH wind comfort scoring (adapted from Taiwan green building standard)
+function lawsonGrade(spd){
+  for(const c of LAWSON) if(spd<=c.vMax) return c;
+  return LAWSON[LAWSON.length-1];
+}
+
+// Atmospheric Boundary Layer — log-law wind profile (urban terrain z0=0.5m)
+function ablWindSpeed(z, refSpd, refZ=10, z0=0.5){
+  if(z<=0) return 0;
+  return refSpd * Math.log(Math.max(z,z0)/z0) / Math.log(Math.max(refZ,z0)/z0);
+}
+
+// Natural ventilation ACH estimate — ASHRAE 62.1 simplified orifice model
+// INPUTS (all physical/SI):
+//   deltaPa      : pressure difference in Pascal (physical, not grid units)
+//   buildingVol  : building volume in m³
+//   facadeArea   : façade area in m²
+//   windowRatio  : window-to-façade ratio (default 0.15 per CNS 11549)
+// PHYSICS: Q = Cd × A_open × sqrt(2×ΔP/ρ)   [m³/s]
+// Sanity check at V=5m/s, H=20m building, 15% window:
+//   stagnation ΔP ≈ 0.5×1.225×25 = 15.3 Pa
+//   A_open = 4×10×20×0.15×0.5 = 60 m²
+//   Q = 0.6×60×sqrt(2×15.3/1.225) = 0.6×60×5.0 = 180 m³/s
+//   Vol ≈ 10×10×20 = 2000 m³  →  ACH = 180×3600/2000 = 324  (too high: real buildings have ≤30 ACH)
+//   Real correction: effective opening fraction of façade ≈ 1%, not 15% when accounting for
+//   actual operable area and infiltration losses.  Use windowRatio=0.01 as conservative default.
+function estimateACH(deltaPa_physical, buildingVol_m3=1000, facadeArea_m2=null, windowRatio=0.01){
+  const Cd=0.6;
+  const estFacade = facadeArea_m2 ?? Math.pow(buildingVol_m3, 2/3) * 2.2;
+  // Cross-ventilation factor: 50% opening effectiveness
+  const A_open = estFacade * windowRatio * 0.5;
+  const dP = Math.max(0.5, Math.abs(deltaPa_physical)); // at least 0.5 Pa floor
+  const Q = Cd * A_open * Math.sqrt(2 * dP / RHO_AIR);  // m³/s
+  const ach = Q * 3600 / buildingVol_m3;
+  return Math.min(ach, 30); // cap at 30 ACH (physically realistic max for natural vent)
+}
+
+// Energy saving potential from natural ventilation (kWh/yr)
+// Based on: ASHRAE 90.1 cooling load typical Taiwan office = 80 W/m²
+// Natural vent window: Apr–Oct (7 months), night + morning ≈ 6 hrs/day effective
+// ACH ≥ 6 achieves full free-cooling target (EEWH-BC standard)
+function ventilationEnergySaving(ach, buildingFloorArea_m2=500){
+  const COP_chiller = 3.5;          // typical air-cooled chiller COP
+  const coolingLoad_Wm2 = 80;       // W/m² cooling load (Taiwan MOEA building code)
+  const ventHours = 6 * 30 * 7;    // 6h/day × 30 days × 7 months = 1260 h/yr
+  const adequateACH = 6;
+  const ventFraction = Math.min(ach / adequateACH, 1.0);
+  // kWh saved = (cooling load / COP) × area × fraction × hours / 1000
+  return (coolingLoad_Wm2 / COP_chiller) * buildingFloorArea_m2 * ventFraction * ventHours / 1000;
+}
+
+// CO2 reduction — Taiwan grid emission factor 2024 (Bureau of Energy, MOEA)
+// 2024 value: 0.494 kgCO2e/kWh → 0.000494 tCO2e/kWh
+function co2Saving(kwhSaved){ return kwhSaved * 0.000494; } // tonnes CO2e/yr
+
+// EEWH composite wind score (0-100)
+// Based on EEWH-BC 2023 (建築技術規則 + 綠建築評估手冊BC類)
+// Scoring categories:
+//   (A) Pedestrian comfort 40pts: % of evaluation area within Lawson C (≤5 m/s)
+//       Taiwan target: ≥85% area ≤5 m/s at 1.5m height
+//   (B) Natural ventilation adequacy 30pts: ACH range 3–10 (h⁻¹)
+//   (C) Pressure-driven ventilation 20pts: ΔP across building
+//   (D) Turbulence intensity 10pts: TI < 25% per IEC 61400-1
+function calcEEWHScore(pedMean, ach, pressDiff_Pa, turbTI, pedPts_or_null){
+  // (A) Pedestrian comfort: use area fraction if pedPts available
+  let pedScore;
+  if(pedPts_or_null && pedPts_or_null.length > 0){
+    const comfort_pct = pedPts_or_null.filter(p=>p.spd<=5.0).length / pedPts_or_null.length * 100;
+    pedScore = comfort_pct>=95? 40:
+               comfort_pct>=85? 35:
+               comfort_pct>=70? 25:
+               comfort_pct>=50? 15: 5;
+  } else {
+    pedScore = pedMean<=2? 40: pedMean<=3? 33: pedMean<=5? 25: pedMean<=7.5? 12: 4;
+  }
+  // (B) Natural ventilation: ACH 3–10 is ideal range per EEWH
+  const achScore = ach<0.5? 0: ach<1? 8: ach<3? 18: ach<6? 28: ach<=10? 30: 22;
+  // (C) Pressure differential ΔP in Pa (physical)
+  const presScore= pressDiff_Pa<2?  3:
+                   pressDiff_Pa<5?  10:
+                   pressDiff_Pa<10? 16:
+                   pressDiff_Pa<20? 18: 20;
+  // (D) Turbulence: IEC 61400-1 class A<16%, B<14%, C<12% at hub height
+  const turbScore= turbTI<12? 10: turbTI<16? 8: turbTI<25? 5: turbTI<35? 2: 0;
+  return Math.min(100, pedScore+achScore+presScore+turbScore);
+}
+
+function eewhGrade(score){
+  if(score>=85) return {grade:'鑽石',name:'鑽石級',color:'#a8daff',sub:'卓越風環境設計'};
+  if(score>=70) return {grade:'黃金',name:'黃金級',color:'#ffd700',sub:'優良自然通風條件'};
+  if(score>=55) return {grade:'銀級',name:'銀　級',color:'#c0c0c0',sub:'符合綠建築基本要求'};
+  if(score>=40) return {grade:'銅級',name:'銅　級',color:'#cd7f32',sub:'基本合格，建議優化'};
+  return         {grade:'待改善',name:'待改善',color:'#ef5350',sub:'風環境設計需大幅改進'};
+}
+
+// Sample pedestrian wind field on ground plane (grid of points)
+function samplePedestrianField(){
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream||windReal.speed,0.5);
+  const GRID=24, pts=[];
+  for(let gi=0;gi<GRID;gi++) for(let gj=0;gj<GRID;gj++){
+    const x=(gi/(GRID-1))*BOUND*2-BOUND;
+    const z=(gj/(GRID-1))*BOUND*2-BOUND;
+    const y=GROUND_Y+1.5; // 1.5m pedestrian height
+    const {vx,vy,vz}=flowVelocity(x,y,z,wx,wz,spd);
+    const pedSpd=Math.sqrt((wx*spd+vx)**2+vy**2+(wz*spd+vz)**2);
+    pts.push({x,z,spd:pedSpd,gi,gj});
+  }
+  return pts;
+}
+
+// Draw pedestrian comfort heatmap
+const comfortCanvas=document.getElementById('comfort-canvas');
+const comfortCtx=comfortCanvas.getContext('2d');
+function drawComfortHeatmap(pts){
+  const CW=208,CH=110;
+  const GRID=24;
+  const cw=CW/GRID,ch=CH/GRID;
+  comfortCtx.clearRect(0,0,CW,CH);
+  // Draw wind direction arrow overlay
+  for(const p of pts){
+    const gr=lawsonGrade(p.spd);
+    comfortCtx.fillStyle=gr.color;
+    comfortCtx.fillRect(p.gi*cw,p.gj*ch,cw+0.5,ch+0.5);
+  }
+  // Draw building footprints
+  comfortCtx.fillStyle='rgba(200,220,255,0.25)';
+  for(const m of models){
+    const bx=m.grp.position.x,bz=m.grp.position.z;
+    const hw=modelHalfWidth(m);
+    const px=(bx+BOUND)/(BOUND*2)*CW, pz=(bz+BOUND)/(BOUND*2)*CH;
+    const pr=hw/(BOUND*2)*CW;
+    comfortCtx.beginPath();comfortCtx.arc(px,pz,Math.max(3,pr),0,Math.PI*2);comfortCtx.fill();
+  }
+  // Wind direction arrow
+  const {wx,wz}=getWindDir();
+  const ax=CW*0.85, az=CH*0.15;
+  comfortCtx.strokeStyle='rgba(255,255,255,0.6)';comfortCtx.lineWidth=1.5;
+  comfortCtx.beginPath();comfortCtx.moveTo(ax,az);comfortCtx.lineTo(ax+wx*14,az+wz*14);comfortCtx.stroke();
+  comfortCtx.fillStyle='rgba(255,255,255,0.6)';
+  comfortCtx.font='8px sans-serif';comfortCtx.fillText('↑N',CW*0.85,CH*0.92);
+}
+
+// Draw ABL wind profile
+const ablCanvas=document.getElementById('abl-canvas');
+const ablCtx=ablCanvas.getContext('2d');
+function drawABLProfile(){
+  const W=208,H=90;
+  ablCtx.clearRect(0,0,W,H);
+  const spd=Math.max(windReal.speed,0.5);
+  const maxH=150; // display up to 150m (real metres)
+  const maxSpd=ablWindSpeedPowerLaw(maxH,spd)*1.1;
+
+  // Grid lines
+  ablCtx.strokeStyle='rgba(255,255,255,0.05)';ablCtx.lineWidth=0.5;
+  [10,30,50,80,120].forEach(h=>{
+    const y=H-(h/maxH)*H;
+    ablCtx.beginPath();ablCtx.moveTo(0,y);ablCtx.lineTo(W,y);ablCtx.stroke();
+    ablCtx.fillStyle='rgba(255,255,255,0.2)';ablCtx.font='7px sans-serif';ablCtx.textAlign='left';ablCtx.textBaseline='middle';
+    ablCtx.fillText(h+'m',2,y);
+  });
+
+  // Power-law profile (CNS 15012)
+  ablCtx.beginPath();ablCtx.strokeStyle='#50c878';ablCtx.lineWidth=2;
+  for(let h=1;h<=maxH;h++){
+    const v=ablWindSpeedPowerLaw(h,spd);
+    const px=(v/maxSpd)*(W-30)+30;
+    const py=H-(h/maxH)*H;
+    h===1?ablCtx.moveTo(px,py):ablCtx.lineTo(px,py);
+  }
+  ablCtx.stroke();
+
+  // Label the profile line
+  ablCtx.fillStyle='rgba(80,200,120,0.6)';ablCtx.font='7px sans-serif';ablCtx.textAlign='left';
+  ablCtx.fillText('CNS 15012 '+currentTerrain.label,32,8);
+
+  // Building height markers (convert sim-units to real metres)
+  for(const m of models){
+    const hm=(modelTopY(m)-GROUND_Y)*getScaleM(); // real metres
+    if(hm<2||hm>maxH)continue;
+    const py=H-(hm/maxH)*H;
+    ablCtx.strokeStyle='rgba(127,179,245,0.5)';ablCtx.lineWidth=1;ablCtx.setLineDash([3,3]);
+    ablCtx.beginPath();ablCtx.moveTo(30,py);ablCtx.lineTo(W,py);ablCtx.stroke();
+    ablCtx.setLineDash([]);
+    ablCtx.fillStyle='rgba(127,179,245,0.7)';ablCtx.font='7px sans-serif';ablCtx.textAlign='left';
+    ablCtx.fillText('↔ 屋頂 '+hm.toFixed(0)+'m',32,py-4);
+  }
+
+  // X-axis labels
+  ablCtx.fillStyle='rgba(255,255,255,0.25)';ablCtx.font='7px sans-serif';ablCtx.textAlign='center';ablCtx.textBaseline='top';
+  [0,0.5,1].forEach(f=>{
+    const v=maxSpd*f, px=f*(W-30)+30;
+    ablCtx.fillText(v.toFixed(1),px,H-10);
+  });
+  ablCtx.fillStyle='rgba(255,255,255,0.2)';ablCtx.font='7px sans-serif';ablCtx.textAlign='center';
+  ablCtx.fillText('風速 m/s',W/2,H-2);
+}
+
+// Lawson criteria table
+function drawLawsonTable(pedPts){
+  const body=document.getElementById('gp-lawson-body');
+  const gradeCount={A:0,B:0,C:0,D:0,E:0,F:0};
+  const gradeSpdSum={A:0,B:0,C:0,D:0,E:0,F:0};
+  pedPts.forEach(p=>{const g=lawsonGrade(p.spd);gradeCount[g.grade]++;gradeSpdSum[g.grade]+=p.spd;});
+  const total=pedPts.length||1;
+  body.innerHTML=LAWSON.map(c=>{
+    const cnt=gradeCount[c.grade]||0;
+    const pct=Math.round(cnt/total*100);
+    const cls=c.grade==='A'||c.grade==='B'||c.grade==='C'?'td-ok':c.grade==='D'?'td-warn':'td-danger';
+    return `<tr>
+      <td>${c.label}</td>
+      <td class="td-val">≤${c.vMax===Infinity?'∞':c.vMax}m/s</td>
+      <td>${pct}%</td>
+      <td class="${cls}">${c.grade}級</td>
+    </tr>`;
+  }).join('');
+}
+
+// Main green building update function
+let greenUpdateTimer=0;
+function updateGreenPanel(){
+  const {wx,wz}=getWindDir();
+  const spd=Math.max(cfdState.freestream||windReal.speed, 0.5);
+
+  // 1. Sample pedestrian wind field (speeds are in sim-units/s = m/s at scale factor 1)
+  const pedPts=samplePedestrianField();
+  const pedSpds=pedPts.map(p=>p.spd);
+  const pedMean=pedSpds.reduce((a,b)=>a+b,0)/pedSpds.length;
+  const pedStd=Math.sqrt(pedSpds.reduce((s,v)=>s+(v-pedMean)**2,0)/pedSpds.length);
+  const pedTI=pedMean>0.1?(pedStd/pedMean*100):0;
+  const pedMax=Math.max(...pedSpds);
+
+  // 2. Pressure differential — convert from CFD grid units → physical Pa
+  const pressureLayer=Math.floor(CFD_LAYER_COUNT/2);
+  let windwardPgrid=0, leewardPgrid=0, nSamp=0;
+  for(const m of models){
+    const bx=m.grp.position.x,bz=m.grp.position.z;
+    const hw=modelHalfWidth(m);
+    const sY=cfdLayerY[pressureLayer]||GROUND_Y+2;
+    windwardPgrid+=sampleFieldWorldY(cfdLayers.p, bx-wx*hw*1.2, sY, bz-wz*hw*1.2);
+    leewardPgrid +=sampleFieldWorldY(cfdLayers.p, bx+wx*hw*1.8, sY, bz+wz*hw*1.8);
+    nSamp++;
+  }
+  if(nSamp>0){windwardPgrid/=nSamp;leewardPgrid/=nSamp;}
+  // Convert to physical Pa using dynamic pressure reference
+  const windwardP_Pa = cfdPaToPa(windwardPgrid, spd);
+  const leewardP_Pa  = cfdPaToPa(leewardPgrid,  spd);
+  const pressDiff_Pa = Math.abs(windwardP_Pa - leewardP_Pa);
+
+  // 3. Building dimensions in real metres (SCENE_SCALE_M converts sim-units → m)
+  // Volume: use rectangular prism (2×hw × 2×hw × 2×hh) in real metres
+  const buildingVol_m3 = models.length>0?
+    models.reduce((s,m)=>{
+      const hw_m=modelHalfWidth(m)*getScaleM();
+      const hh_m=modelHalfHeight(m)*getScaleM();
+      return s + (hw_m*2)*(hw_m*2)*(hh_m*2); // W×D×H box approximation
+    },0) : 2000;
+  const buildingFacade_m2 = models.length>0?
+    models.reduce((s,m)=>{
+      const hw_m=modelHalfWidth(m)*getScaleM();
+      const hh_m=modelHalfHeight(m)*getScaleM();
+      return s + hw_m*2*hh_m*2*4; // 4 façades × W × H
+    },0) : 800;
+  const buildingFloorArea_m2 = models.length>0?
+    models.reduce((s,m)=>{
+      const hw_m=modelHalfWidth(m)*getScaleM();
+      const hh_m=modelHalfHeight(m)*getScaleM();
+      const floors=Math.max(1,Math.round(hh_m*2/3)); // assume 3m floor-to-floor
+      return s + (hw_m*2)*(hw_m*2)*floors;
+    },0) : 2000;
+
+  // 4. ACH with physical Pa and real-metre building dimensions
+  const ach=estimateACH(pressDiff_Pa, buildingVol_m3, buildingFacade_m2, 0.01);
+  const kwhSaved=ventilationEnergySaving(ach, buildingFloorArea_m2);
+  const co2=co2Saving(kwhSaved);
+  const ventEff=Math.min(100,Math.round(Math.min(ach,10)/10*100));
+
+  // 5. EEWH score — pass pedPts for area-fraction method, and physical Pa
+  const score=calcEEWHScore(pedMean,ach,pressDiff_Pa,pedTI,pedPts);
+  const gradeInfo=eewhGrade(score);
+
+  // 6. Update DOM
+  // Score ring
+  const arc=document.getElementById('gp-ring-arc');
+  const circumf=132;
+  arc.style.strokeDashoffset=circumf-(score/100)*circumf;
+  arc.style.stroke=score>=70?'#50c878':score>=40?'#ffb74d':'#ef5350';
+  document.getElementById('gp-score-num').textContent=Math.round(score);
+  document.getElementById('gp-grade').textContent=gradeInfo.grade;
+  document.getElementById('gp-grade').style.color=gradeInfo.color;
+  document.getElementById('gp-grade-name').textContent=gradeInfo.name;
+  document.getElementById('gp-grade-name').style.color=gradeInfo.color;
+  document.getElementById('gp-grade-sub').textContent=gradeInfo.sub;
+
+  // Pedestrian speed card
+  const pedJudge=lawsonGrade(pedMean);
+  const pedCard=document.getElementById('gpc-ped');
+  pedCard.className='gp-card '+(pedMean<=5?'ok':pedMean<=7.5?'warn':'danger');
+  document.getElementById('gp-ped-spd').textContent=pedMean.toFixed(2);
+  document.getElementById('gp-ped-judge').textContent=pedJudge.label+' '+pedJudge.grade+'級';
+
+  // ACH card
+  const achCard=document.getElementById('gpc-ach');
+  achCard.className='gp-card '+(ach>=3&&ach<=10?'ok':ach<3?'warn':'warn');
+  document.getElementById('gp-ach').textContent=ach.toFixed(1);
+  document.getElementById('gp-ach-fill').style.width=Math.min(100,ach/10*100)+'%';
+
+  // Pressure card — now shows real Pa
+  const presCard=document.getElementById('gpc-pres');
+  presCard.className='gp-card '+(pressDiff_Pa>=2?'ok':'warn');
+  document.getElementById('gp-pres').textContent=pressDiff_Pa.toFixed(1);
+  document.getElementById('gp-pres-sub').textContent=
+    pressDiff_Pa>=10?'良好壓差驅動 (≥10 Pa)':
+    pressDiff_Pa>=2? '可用壓差 (2–10 Pa)':
+                     '壓差不足 (<2 Pa)';
+
+  // Turbulence card
+  const turbCard=document.getElementById('gpc-turb');
+  turbCard.className='gp-card '+(pedTI<16?'ok':pedTI<25?'warn':'danger');
+  document.getElementById('gp-turb').textContent=pedTI.toFixed(1);
+  document.getElementById('gp-turb-sub').textContent=
+    pedTI<12?'IEC A級 (<12%)':
+    pedTI<16?'IEC B級 (<16%)':
+    pedTI<25?'IEC C級 (<25%)':'超標 (>25%)';
+
+  // Ventilation metrics
+  document.getElementById('gp-vent-eff').textContent=ventEff;
+  document.getElementById('gp-co2').textContent=co2.toFixed(2);
+  document.getElementById('gp-energy').textContent=kwhSaved>=1000?(kwhSaved/1000).toFixed(1)+'k':Math.round(kwhSaved);
+
+  // Canvases
+  drawComfortHeatmap(pedPts);
+  drawLawsonTable(pedPts);
+  drawABLProfile();
+
+  // [v8] Design suggestions
+  const suggestions=generateDesignSuggestions(pedMean, ach, pressDiff_Pa, pedTI, score);
+  const sugEl=document.getElementById('gp-suggestions');
+  if(sugEl) sugEl.innerHTML=suggestions.map((s,i)=>`<div style="margin-bottom:4px;padding:3px 5px;background:rgba(80,200,120,0.05);border-left:1.5px solid rgba(80,200,120,0.3);border-radius:0 4px 4px 0">${i+1}. ${s}</div>`).join('');
+
+  // [v8] Compute pressure field convergence residual as uncertainty proxy
+  // Residual = mean |p - p_prev| / mean |p| across active layer
+  let residualSum=0, pMagSum=0, residualN=0;
+  const aBase=_activeLayer*CFD_SIZE;
+  for(let i=0;i<CFD_SIZE;i++){
+    if(cfdLayers.solid[aBase+i]) continue;
+    const pNow=cfdLayers.p[aBase+i], pPrev=cfdLayers.pPrev[aBase+i]||0;
+    residualSum+=Math.abs(pNow-pPrev);
+    pMagSum+=Math.abs(pNow)+1e-9;
+    residualN++;
+  }
+  const relResidual = residualN>0 ? residualSum/pMagSum : 0;
+  // Map residual to score uncertainty (heuristic: residual>0.05 → ±30%, <0.005 → ±8%)
+  const uncertaintyPct = Math.round(clamp(relResidual*600, 8, 35));
+  const uncEl=document.getElementById('gp-uncertainty');
+  if(uncEl){
+    uncEl.textContent=`±${uncertaintyPct}%`;
+    uncEl.style.color=uncertaintyPct>20?'#ef5350':uncertaintyPct>12?'#ffb74d':'#50c878';
+  }
+
+  document.getElementById('gp-update').textContent='更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+}
+
+// [v9 Fix] Design suggestion engine — use physical units (Pa, real ACH)
+function generateDesignSuggestions(pedMean, ach, pressDiff_Pa, pedTI, score){
+  const tips=[];
+  if(pedMean>5){
+    tips.push('⚠ 行人層風速偏高（'+pedMean.toFixed(1)+' m/s > Lawson C 5 m/s），建議在迎風側設置透風隔柵或植栽緩衝帶（孔隙率 40–50%），目標降至 ≤5 m/s。');
+  } else if(pedMean<0.5){
+    tips.push('⚠ 行人層風速過低（'+pedMean.toFixed(1)+' m/s），自然通風不足，建議調整建築朝向使開口面向盛行風，或設置導風板引流。');
+  }
+  if(ach<3){
+    tips.push('⚠ 換氣次數不足（'+ach.toFixed(1)+' 次/hr < EEWH 3 次/hr 門檻），建議增加迎風面開窗面積至牆面積15%以上，並設計穿堂風路徑（南北向對位開窗）。');
+  } else if(ach>10){
+    tips.push('ℹ 換氣次數偏高（'+ach.toFixed(1)+' 次/hr），冬季可能造成熱損失，建議加裝可調節式通風百葉（CNS 15042）。');
+  }
+  if(pressDiff_Pa<2){
+    tips.push('⚠ 迎背風壓差不足（'+pressDiff_Pa.toFixed(1)+' Pa < 2 Pa），建議調整建築長軸方向，使主立面與盛行風向呈 60–90°，提升壓差驅動效果。');
+  } else if(pressDiff_Pa>=10){
+    tips.push('✓ 壓差良好（'+pressDiff_Pa.toFixed(1)+' Pa），符合 EEWH-BC 自然通風評估要求。');
+  }
+  if(pedTI>25){
+    tips.push('⚠ 行人層亂流強度過高（TI='+pedTI.toFixed(1)+'% > IEC 25%），建築轉角可能形成危險渦流區，建議設置導流板或倒角處理（45° 切角）。');
+  }
+  if(score>=70){
+    tips.push('✓ 整體風環境表現良好（EEWH '+Math.round(score)+' 分），建議以此配置為基準，委託進行 3D RANS-CFD 精算後送審綠建築評估。');
+  } else if(score<40){
+    tips.push('⚠ EEWH 分數偏低（'+Math.round(score)+' 分），建議重新檢討建築量體配置、高度比及間距，參考 EEWH-BC 2023 第六章風環境指標。');
+  }
+  if(tips.length===0) tips.push('ℹ 目前各項指標均在合理範圍內，可嘗試調整建築配置並觀察 EEWH 分數變化。');
+  return tips;
+}
+
+// Green panel toggle
+let greenPanelOpen=false;
+document.getElementById('btn-green').addEventListener('click',()=>{
+  greenPanelOpen=!greenPanelOpen;
+  document.getElementById('green-panel').classList.toggle('show',greenPanelOpen);
+  document.getElementById('btn-green').classList.toggle('on',greenPanelOpen);
+  if(greenPanelOpen) updateGreenPanel();
+});
+
+// Auto-update green panel every 2s when open
+setInterval(()=>{
+  if(greenPanelOpen) updateGreenPanel();
+},2000);
+
+// ======= SOLAR POSITION CALCULATOR (Spencer 1971 + Cooper) =======
+const solarState={azimuth:180,altitude:45,dnI:0,sunrise:'06:00',sunset:'18:00',useRealtime:true,surfaceMode:'wind',shadowOn:false,sunDir:new THREE.Vector3(0,1,0)};
+function calcSolarPos(lat,lon,date){
+  const R=Math.PI/180,doy=Math.floor((date-new Date(date.getFullYear(),0,0))/864e5);
+  const B=(360/365)*(doy-81)*R,EoT=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+  const dec=23.45*Math.sin((360/365)*(doy+284)*R);
+  const lst=date.getHours()+date.getMinutes()/60+date.getSeconds()/3600;
+  const LSTM=15*Math.round(lon/15),TC=4*(lon-LSTM)+EoT,LST=lst+TC/60,HRA=(LST-12)*15;
+  const latR=lat*R,decR=dec*R,hraR=HRA*R;
+  const sinAlt=Math.sin(latR)*Math.sin(decR)+Math.cos(latR)*Math.cos(decR)*Math.cos(hraR);
+  const alt=Math.asin(Math.max(-1,Math.min(1,sinAlt)))/R;
+  const cosAz=(Math.sin(decR)-Math.sin(latR)*sinAlt)/(Math.cos(latR)*Math.cos(alt*R)+1e-9);
+  let az=Math.acos(Math.max(-1,Math.min(1,cosAz)))/R; if(HRA>0)az=360-az;
+  const cosW=-Math.tan(latR)*Math.tan(decR),omega=Math.acos(Math.max(-1,Math.min(1,cosW)))/R;
+  const srH=12-omega/15-TC/60,ssH=12+omega/15-TC/60;
+  const fmt=h=>{const hh=Math.floor(Math.max(0,Math.min(23,h)));return String(hh).padStart(2,'0')+':'+String(Math.max(0,Math.round((h-hh)*60))).padStart(2,'0');};
+  const I0=1361*(1+0.033*Math.cos(2*Math.PI*doy/365));
+  const AM=alt>0?1/(Math.sin(Math.max(alt,0.5)*R)+0.50572*Math.pow(6.08+alt,-1.6364)):40;
+  const dnI=alt>0?I0*Math.exp(-0.09*AM*2.5):0;
+  return{altitude:alt,azimuth:az,dnI:Math.max(0,dnI),sunrise:fmt(srH),sunset:fmt(ssH),sunHours:Math.max(0,ssH-srH)};
+}
+
+// ======= 3D SUN SETUP =======
+let sunSphere,shadowPlane,sunArcLine,solarPanelOpen=false,energyPanelOpen=false;
+(function setupSun(){
+  const sg=new THREE.SphereGeometry(0.5,12,8);
+  sunSphere=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({color:0xf0c040,transparent:true,opacity:0.85}));
+  sunSphere.visible=false;scene.add(sunSphere);
+  const arcPts=new Float32Array(48*3);const arcGeo=new THREE.BufferGeometry();
+  arcGeo.setAttribute('position',new THREE.BufferAttribute(arcPts,3));
+  sunArcLine=new THREE.Line(arcGeo,new THREE.LineBasicMaterial({color:0xf0c040,transparent:true,opacity:0.15}));
+  sunArcLine.visible=false;scene.add(sunArcLine);
+  const gpg=new THREE.PlaneGeometry(BOUND*2,BOUND*2);
+  shadowPlane=new THREE.Mesh(gpg,new THREE.ShadowMaterial({opacity:0.35}));
+  shadowPlane.rotation.x=-Math.PI/2;shadowPlane.position.y=GROUND_Y+0.02;
+  shadowPlane.receiveShadow=true;shadowPlane.visible=false;scene.add(shadowPlane);
+  dl.castShadow=true;dl.shadow.mapSize.width=1024;dl.shadow.mapSize.height=1024;
+  dl.shadow.camera.near=0.5;dl.shadow.camera.far=80;
+  dl.shadow.camera.left=-BOUND;dl.shadow.camera.right=BOUND;
+  dl.shadow.camera.top=BOUND;dl.shadow.camera.bottom=-BOUND;dl.shadow.bias=-0.002;
+  models.forEach(m=>m.grp.children.forEach(c=>{if(c.isMesh)c.castShadow=true;}));
+})();
+
+// ======= SHADOW ANALYSIS =======
+let shadowAnalysisMesh=null;const SHADOW_RES=32;
+function buildShadowAnalysis(){
+  if(shadowAnalysisMesh){scene.remove(shadowAnalysisMesh);shadowAnalysisMesh.geometry.dispose();shadowAnalysisMesh=null;}
+  if(!solarState.shadowOn||solarState.altitude<=0)return;
+  const geo=new THREE.PlaneGeometry(BOUND*2,BOUND*2,SHADOW_RES-1,SHADOW_RES-1);
+  shadowAnalysisMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false}));
+  shadowAnalysisMesh.rotation.x=-Math.PI/2;shadowAnalysisMesh.position.y=GROUND_Y+0.04;
+  shadowAnalysisMesh.frustumCulled=false;scene.add(shadowAnalysisMesh);
+}
+function updateShadowAnalysis(){
+  if(!solarState.shadowOn||!shadowAnalysisMesh||solarState.altitude<=0){if(shadowAnalysisMesh)shadowAnalysisMesh.visible=false;return;}
+  shadowAnalysisMesh.visible=true;const pos=shadowAnalysisMesh.geometry.attributes.position;
+  const n=pos.count,colArr=new Float32Array(n*3),sd=solarState.sunDir;
+  for(let i=0;i<n;i++){
+    const gx=pos.getX(i),gz=pos.getY(i);let inShadow=false;
+    for(const m of models){
+      const bx=m.grp.position.x,by=m.grp.position.y,bz=m.grp.position.z;
+      const hh=modelHalfHeight(m),hw=modelHalfWidth(m);
+      for(let s=1;s<=8;s++){const t=s*(hh*2+2)/8;const rx=gx+sd.x*t,ry=GROUND_Y+sd.y*t,rz=gz+sd.z*t;
+        if(Math.abs(rx-bx)<hw*1.3&&Math.abs(rz-bz)<hw*1.3&&ry>by-hh&&ry<by+hh){inShadow=true;break;}}
+      if(inShadow)break;
+    }
+    if(inShadow){colArr[i*3]=0.15;colArr[i*3+1]=0.1;colArr[i*3+2]=0.35;}
+  }
+  if(!shadowAnalysisMesh.geometry.attributes.color)shadowAnalysisMesh.geometry.setAttribute('color',new THREE.BufferAttribute(colArr,3));
+  else{shadowAnalysisMesh.geometry.attributes.color.array.set(colArr);shadowAnalysisMesh.geometry.attributes.color.needsUpdate=true;}
+}
+
+// ======= BUTTERFLY/LADYBUG-STYLE COLORMAP =======
+// Grasshopper Butterfly CFD post-processing colormap: deep blue → cyan → green → yellow → orange → red
+function butterflyColor(t){
+  t=Math.max(0,Math.min(1,t));
+  let r,g,b;
+  if(t<0.1){const f=t/0.1; r=0; g=0; b=0.35+f*0.65;}
+  else if(t<0.25){const f=(t-0.1)/0.15; r=0; g=f*0.85; b=1.0-f*0.15;}
+  else if(t<0.45){const f=(t-0.25)/0.2; r=f*0.15; g=0.85+f*0.15; b=0.85-f*0.75;}
+  else if(t<0.6){const f=(t-0.45)/0.15; r=0.15+f*0.85; g=1.0; b=0.1-f*0.1;}
+  else if(t<0.8){const f=(t-0.6)/0.2; r=1.0; g=1.0-f*0.55; b=0;}
+  else{const f=(t-0.8)/0.2; r=1.0-f*0.15; g=0.45-f*0.45; b=0;}
+  return[r,g,b];
+}
+
+// ======= BUILDING SURFACE SOLAR OVERLAY =======
+function updateBuildingSurfacesSolar(){
+  if(solarState.surfaceMode==='wind')return;
+  const sd=solarState.sunDir,irr=solarState.dnI,isDay=solarState.altitude>0;
+  for(const m of models){
+    const mesh=buildingSurfaceMeshes.get(m.id);if(!mesh)continue;
+    const pos=mesh.geometry.attributes.position,col=mesh.geometry.attributes.color;if(!col)continue;
+    // [Fix] Rotate normals to world space (same as wind surface fix)
+    const rotY=m.grp.rotation.y;
+    const cosR=Math.cos(rotY),sinR=Math.sin(rotY);
+    for(let vi=0;vi<pos.count;vi++){
+      const lx=pos.getX(vi),ly=pos.getY(vi),lz=pos.getZ(vi);
+      let nx,ny,nz;
+      if(mesh.geometry.attributes.normal){const norm=mesh.geometry.attributes.normal;nx=norm.getX(vi);ny=norm.getY(vi);nz=norm.getZ(vi);const nl=Math.sqrt(nx*nx+ny*ny+nz*nz)+1e-6;nx/=nl;ny/=nl;nz/=nl;}
+      else{const nl=Math.sqrt(lx*lx+ly*ly+lz*lz)+1e-6;nx=lx/nl;ny=ly/nl;nz=lz/nl;}
+      // Rotate local normal to world space
+      const wnx=nx*cosR+nz*sinR, wny=ny, wnz=-nx*sinR+nz*cosR;
+      const solarDot=isDay?Math.max(0,wnx*sd.x+wny*sd.y+wnz*sd.z):0;
+      const irrVal=solarDot*irr;
+      const t=Math.min(irrVal/800,1);
+      if(solarState.surfaceMode==='solar'){
+        // Butterfly-style colormap
+        const[r,g,b]=butterflyColor(t);
+        col.array[vi*3]=r;col.array[vi*3+1]=g;col.array[vi*3+2]=b;
+      }else{
+        // Mixed mode: blend Butterfly solar with wind pressure
+        const[sr,sg2,sb]=butterflyColor(t);
+        const wr=col.array[vi*3],wg=col.array[vi*3+1],wb=col.array[vi*3+2];
+        col.array[vi*3]=wr*0.45+sr*0.55;col.array[vi*3+1]=wg*0.45+sg2*0.55;col.array[vi*3+2]=wb*0.45+sb*0.55;
+      }
+    }
+    col.needsUpdate=true;
+  }
+}
+
+// ======= HVAC ENERGY MODEL =======
+const HVAC={U_wall:0.8,U_roof:0.5,U_win:2.0,SHGC:0.25,winRatio:0.35,intGain:25,COP_c:3.5,COP_h:3.0,setC:26,setH:20};
+function calcHVAC(solarIrr,tOut,ach,bVol,facadeA,floorA){
+  const rho=1.2,cp=1005,winA=facadeA*HVAC.winRatio,wallA=facadeA*(1-HVAC.winRatio),roofA=floorA;
+  const sGain=winA*solarIrr*HVAC.SHGC*0.5;
+  const dTc=Math.max(0,tOut-HVAC.setC),dTh=Math.max(0,HVAC.setH-tOut);
+  const UA=wallA*HVAC.U_wall+roofA*HVAC.U_roof+winA*HVAC.U_win;
+  const condG=UA*dTc,condL=UA*dTh,intG=HVAC.intGain*floorA;
+  const ventCool=tOut<HVAC.setC?rho*cp*(bVol/3600)*ach*Math.max(0,HVAC.setC-tOut):0;
+  const coolLoad=Math.max(0,sGain+condG+intG-ventCool),heatLoad=Math.max(0,condL-intG-sGain*0.3);
+  const baseline=sGain+condG+intG,savePct=baseline>0?Math.round((1-coolLoad/baseline)*100):0;
+  return{solarGain:sGain/1000,condGain:condG/1000,condLoss:condL/1000,intGain:intG/1000,ventCool:ventCool/1000,
+    coolLoad:coolLoad/1000,heatLoad:heatLoad/1000,coolElec:coolLoad/1000/HVAC.COP_c,heatElec:heatLoad/1000/HVAC.COP_h,
+    totalElec:(coolLoad/HVAC.COP_c+heatLoad/HVAC.COP_h)/1000,savePct,baseline:baseline/1000};
+}
+const MONTH_TEMP=[16.1,16.5,18.5,22.0,25.2,27.7,29.6,29.2,27.4,24.5,21.3,17.9];
+const MONTH_SOLAR=[280,300,380,420,480,520,560,530,450,380,310,270];
+const MONTH_NAMES=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+function calcMonthlyEnergy(ach,bVol,facadeA,floorA){
+  return MONTH_TEMP.map((t,m)=>{const h=calcHVAC(MONTH_SOLAR[m],t,ach,bVol,facadeA,floorA);return{cool:h.coolElec*8*22,heat:h.heatElec*8*22,total:(h.coolElec+h.heatElec)*8*22};});
+}
+
+// ======= DRAW MONTHLY ENERGY CHART =======
+const emCanvas=document.getElementById('energy-month-canvas');
+const emCtx=emCanvas?emCanvas.getContext('2d'):null;
+function drawMonthlyChart(monthly){
+  if(!emCtx)return;const W=238,H=80;emCtx.clearRect(0,0,W,H);
+  const maxE=Math.max(...monthly.map(m=>m.total),0.1)*1.15,bw=W/12;
+  monthly.forEach((m,i)=>{
+    const coolH=m.cool/maxE*(H-14),heatH=m.heat/maxE*(H-14);
+    emCtx.fillStyle='rgba(100,180,245,0.6)';emCtx.fillRect(i*bw+2,H-12-coolH-heatH,bw-4,coolH);
+    emCtx.fillStyle='rgba(239,140,80,0.6)';emCtx.fillRect(i*bw+2,H-12-heatH,bw-4,heatH);
+  });
+  emCtx.fillStyle='rgba(255,255,255,0.25)';emCtx.font='7px sans-serif';emCtx.textAlign='center';emCtx.textBaseline='bottom';
+  MONTH_NAMES.forEach((n,i)=>{emCtx.fillText(n,i*bw+bw/2,H);});
+}
+
+// ======= SUN ARC CANVAS =======
+const saCanvas=document.getElementById('sun-arc-canvas');
+const saCtx=saCanvas?saCanvas.getContext('2d'):null;
+function drawSunArc(lat,lon,date){
+  if(!saCtx)return;const W=218,H=80;saCtx.clearRect(0,0,W,H);
+  saCtx.strokeStyle='rgba(255,255,255,0.1)';saCtx.lineWidth=0.5;
+  saCtx.beginPath();saCtx.moveTo(0,H-10);saCtx.lineTo(W,H-10);saCtx.stroke();
+  saCtx.fillStyle='rgba(255,255,255,0.2)';saCtx.font='7px sans-serif';saCtx.textAlign='center';saCtx.textBaseline='bottom';
+  ['E','SE','S','SW','W'].forEach((d,i)=>{saCtx.fillText(d,(i/4)*(W-20)+10,H-1);});
+  saCtx.beginPath();saCtx.strokeStyle='rgba(240,192,64,0.3)';saCtx.lineWidth=1.5;let first=true;
+  for(let h=0;h<24;h+=0.25){
+    const d2=new Date(date);d2.setHours(Math.floor(h),Math.round((h%1)*60),0);
+    const sp=calcSolarPos(lat,lon,d2);if(sp.altitude<-5)continue;
+    const x=((sp.azimuth-90)/180)*(W-20)+10,y=(H-10)-(Math.max(0,sp.altitude)/90)*(H-15);
+    if(first){saCtx.moveTo(x,y);first=false;}else saCtx.lineTo(x,y);
+  }
+  saCtx.stroke();
+  const cur=calcSolarPos(lat,lon,date);
+  if(cur.altitude>0){const cx=((cur.azimuth-90)/180)*(W-20)+10,cy=(H-10)-(cur.altitude/90)*(H-15);
+    saCtx.fillStyle='#f0c040';saCtx.beginPath();saCtx.arc(cx,cy,4,0,Math.PI*2);saCtx.fill();
+    saCtx.fillStyle='rgba(240,192,64,0.7)';saCtx.font='bold 8px sans-serif';saCtx.textAlign='left';saCtx.fillText(Math.round(cur.altitude)+'°',cx+6,cy-2);}
+}
+
+// ======= MAIN SOLAR SIMULATION UPDATE =======
+function updateSolarSim(){
+  if(!solarPanelOpen&&!energyPanelOpen)return;
+  const sel=document.getElementById('city-sel');
+  let lat=25.04,lon=121.53;
+  if(sel.value!=='custom'){[lat,lon]=sel.value.split(',').map(Number);}
+  else{const v=(document.getElementById('custom-coord').value||'25.04,121.53').split(',').map(Number);lat=v[0]||25.04;lon=v[1]||121.53;}
+  let date;
+  if(solarState.useRealtime){
+    date=new Date();
+    const dateEl=document.getElementById('sp-date'),timeEl=document.getElementById('sp-time');
+    if(dateEl)dateEl.value=date.toISOString().split('T')[0];
+    if(timeEl){timeEl.value=date.getHours()*60+date.getMinutes();
+      const tv=document.getElementById('sp-time-val');if(tv)tv.textContent=String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');}
+  }else{
+    const dateStr=document.getElementById('sp-date')?.value,mins=parseInt(document.getElementById('sp-time')?.value)||720;
+    date=dateStr?new Date(dateStr):new Date();date.setHours(Math.floor(mins/60),mins%60,0);
+  }
+  const sp=calcSolarPos(lat,lon,date);
+  solarState.altitude=sp.altitude;solarState.azimuth=sp.azimuth;solarState.dnI=sp.dnI;
+  const altR=sp.altitude*Math.PI/180,azR=sp.azimuth*Math.PI/180;
+  const sx=Math.cos(altR)*Math.sin(azR),sy=Math.sin(altR),sz=Math.cos(altR)*Math.cos(azR);
+  solarState.sunDir.set(sx,sy,sz).normalize();
+  const sunDist=25;
+  if(sunSphere){sunSphere.visible=solarPanelOpen&&sp.altitude>-5;sunSphere.position.set(sx*sunDist,sy*sunDist,sz*sunDist);
+    sunSphere.material.opacity=sp.altitude>0?0.85:0.2;sunSphere.material.color.setHex(sp.altitude>0?0xf0c040:0x4466aa);}
+  if(sp.altitude>2){dl.position.set(sx*20,sy*20,sz*20);dl.intensity=0.4+sp.altitude/90*0.8;dl.color.setHex(sp.altitude>15?0xffeedd:0xff9966);}
+  else{dl.position.set(12,20,8);dl.intensity=0.3;dl.color.setHex(0x334466);}
+  if(shadowPlane)shadowPlane.visible=solarPanelOpen&&solarState.shadowOn&&sp.altitude>2;
+  models.forEach(m=>m.grp.children.forEach(c=>{if(c.isMesh&&!c.material.wireframe)c.castShadow=true;}));
+  if(sunArcLine&&solarPanelOpen){
+    sunArcLine.visible=true;const arcPos=sunArcLine.geometry.attributes.position;let idx=0;
+    for(let h=5;h<=19;h+=0.3){if(idx>=48)break;const d2=new Date(date);d2.setHours(Math.floor(h),Math.round((h%1)*60),0);
+      const sp2=calcSolarPos(lat,lon,d2);
+      if(sp2.altitude<0){arcPos.array[idx*3]=0;arcPos.array[idx*3+1]=-10;arcPos.array[idx*3+2]=0;}
+      else{const a2=sp2.altitude*Math.PI/180,z2=sp2.azimuth*Math.PI/180;
+        arcPos.array[idx*3]=Math.cos(a2)*Math.sin(z2)*sunDist;arcPos.array[idx*3+1]=Math.sin(a2)*sunDist;arcPos.array[idx*3+2]=Math.cos(a2)*Math.cos(z2)*sunDist;}
+      idx++;}
+    sunArcLine.geometry.setDrawRange(0,idx);arcPos.needsUpdate=true;
+  }else if(sunArcLine)sunArcLine.visible=false;
+  updateShadowAnalysis();updateBuildingSurfacesSolar();
+  if(solarPanelOpen){const el=id=>document.getElementById(id);
+    el('sp-altitude').textContent=sp.altitude>0?sp.altitude.toFixed(1):'—';el('sp-azimuth').textContent=sp.azimuth.toFixed(1);
+    el('sp-dni').textContent=sp.dnI>0?Math.round(sp.dnI):'0';el('sp-hours').textContent=sp.sunHours.toFixed(1);
+    el('sp-sunrise').textContent=sp.sunrise;el('sp-sunset').textContent=sp.sunset;
+    el('sp-update').textContent=solarState.useRealtime?'即時':'手動';drawSunArc(lat,lon,date);}
+  if(energyPanelOpen)updateEnergyPanelDOM();
+}
+function updateEnergyPanelDOM(){
+  const el=id=>document.getElementById(id),{wx,wz}=getWindDir();
+  const bVol=models.length>0?models.reduce((s,m)=>{const hw=modelHalfWidth(m),hh=modelHalfHeight(m);return s+Math.PI*hw*hw*hh*2;},0):1000;
+  const facadeA=models.length>0?models.reduce((s,m)=>{const hw=modelHalfWidth(m),hh=modelHalfHeight(m);return s+hw*2*hh*4;},0):500;
+  const floorA=models.length>0?models.reduce((s,m)=>{const hw=modelHalfWidth(m);return s+hw*hw*4;},0):200;
+  let windwardP=0,leewardP=0,nS=0;
+  for(const m of models){const bx=m.grp.position.x,bz=m.grp.position.z,hw=modelHalfWidth(m);
+    windwardP+=sampleFieldWorldY(cfdLayers.p,bx-wx*hw*1.2,GROUND_Y+2,bz-wz*hw*1.2);
+    leewardP+=sampleFieldWorldY(cfdLayers.p,bx+wx*hw*1.8,GROUND_Y+2,bz+wz*hw*1.8);nS++;}
+  if(nS>0){windwardP/=nS;leewardP/=nS;}
+  const ach=estimateACH(Math.abs(windwardP-leewardP),bVol,facadeA,0.15);
+  const h=calcHVAC(solarState.dnI||300,windReal.temp||22,ach,bVol,facadeA,floorA);
+  el('ep-cool').textContent=h.coolLoad.toFixed(1);el('ep-cool-sub').textContent='用電 '+h.coolElec.toFixed(2)+' kW';
+  el('ep-heat').textContent=h.heatLoad.toFixed(1);el('ep-heat-sub').textContent='用電 '+h.heatElec.toFixed(2)+' kW';
+  el('ep-solar').textContent=h.solarGain.toFixed(1);el('ep-solar-sub').textContent='DNI '+Math.round(solarState.dnI||300)+' W/m²';
+  el('ep-vent').textContent=h.ventCool.toFixed(1);el('ep-vent-sub').textContent='ACH '+ach.toFixed(1);
+  const total=h.solarGain+h.condGain+h.intGain+0.01;
+  el('ep-bar-solar').style.width=Math.round(h.solarGain/total*100)+'%';
+  el('ep-bar-cond').style.width=Math.round(h.condGain/total*100)+'%';
+  el('ep-bar-internal').style.width=Math.round(h.intGain/total*100)+'%';
+  el('ep-bar-vent').style.width=Math.round(Math.min(h.ventCool/total,0.5)*100)+'%';
+  el('ep-save-pct').textContent=Math.max(0,h.savePct)+'%';
+  el('ep-save-kwh').textContent=Math.max(0,h.baseline-h.coolLoad).toFixed(1);
+  const monthly=calcMonthlyEnergy(ach,bVol,facadeA,floorA);drawMonthlyChart(monthly);
+  const annualTotal=monthly.reduce((s,m)=>s+m.total,0);
+  const baselineMonth=calcMonthlyEnergy(0,bVol,facadeA,floorA);
+  const annualBaseline=baselineMonth.reduce((s,m)=>s+m.total,0);
+  const annualSave=Math.max(0,annualBaseline-annualTotal);
+  el('ep-annual-kwh').textContent=(annualTotal/1000).toFixed(1);
+  el('ep-annual-save').textContent=(annualSave/1000).toFixed(1);
+  el('ep-annual-co2').textContent=(annualSave*0.494/1000).toFixed(1);
+  el('ep-update').textContent='更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ======= UI HANDLERS =======
+document.getElementById('btn-solar').addEventListener('click',()=>{
+  solarPanelOpen=!solarPanelOpen;
+  document.getElementById('solar-panel').classList.toggle('show',solarPanelOpen);
+  document.getElementById('btn-solar').classList.toggle('on',solarPanelOpen);
+  if(solarPanelOpen){greenPanelOpen=false;document.getElementById('green-panel').classList.remove('show');document.getElementById('btn-green').classList.remove('on');buildShadowAnalysis();}
+  else{dl.position.set(12,20,8);dl.intensity=0.8;dl.color.setHex(0x8899cc);
+    if(sunSphere)sunSphere.visible=false;if(sunArcLine)sunArcLine.visible=false;
+    if(shadowPlane)shadowPlane.visible=false;if(shadowAnalysisMesh)shadowAnalysisMesh.visible=false;
+    solarState.surfaceMode='wind';document.querySelectorAll('.sp-mtag').forEach(t=>t.classList.toggle('on',t.dataset.mode==='wind'));}
+});
+document.getElementById('btn-energy').addEventListener('click',()=>{
+  energyPanelOpen=!energyPanelOpen;
+  document.getElementById('energy-panel').classList.toggle('show',energyPanelOpen);
+  document.getElementById('btn-energy').classList.toggle('on',energyPanelOpen);
+  if(energyPanelOpen)updateEnergyPanelDOM();
+});
+document.getElementById('sp-realtime')?.addEventListener('change',e=>{solarState.useRealtime=e.target.checked;});
+document.getElementById('sp-time')?.addEventListener('input',e=>{
+  solarState.useRealtime=false;document.getElementById('sp-realtime').checked=false;
+  const mins=parseInt(e.target.value),h=Math.floor(mins/60),m=mins%60;
+  document.getElementById('sp-time-val').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+});
+document.getElementById('sp-date')?.addEventListener('change',()=>{solarState.useRealtime=false;document.getElementById('sp-realtime').checked=false;});
+document.querySelectorAll('.sp-pbtn').forEach(btn=>{btn.addEventListener('click',()=>{
+  solarState.useRealtime=false;document.getElementById('sp-realtime').checked=false;
+  const year=new Date().getFullYear();let dateStr;
+  switch(btn.dataset.date){case'solstice-summer':dateStr=year+'-06-21';break;case'solstice-winter':dateStr=year+'-12-22';break;
+    case'equinox-spring':dateStr=year+'-03-20';break;case'equinox-autumn':dateStr=year+'-09-23';break;}
+  if(dateStr){document.getElementById('sp-date').value=dateStr;document.querySelectorAll('.sp-pbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+});});
+document.querySelectorAll('.sp-mtag').forEach(tag=>{tag.addEventListener('click',()=>{
+  solarState.surfaceMode=tag.dataset.mode;document.querySelectorAll('.sp-mtag').forEach(t=>t.classList.toggle('on',t.dataset.mode===solarState.surfaceMode));
+});});
+document.getElementById('sp-shadow')?.addEventListener('change',e=>{solarState.shadowOn=e.target.checked;buildShadowAnalysis();});
+document.getElementById('btn-green').addEventListener('click',()=>{
+  if(greenPanelOpen&&solarPanelOpen){solarPanelOpen=false;document.getElementById('solar-panel').classList.remove('show');document.getElementById('btn-solar').classList.remove('on');}
+},true);
+(function(){const dateEl=document.getElementById('sp-date');if(dateEl)dateEl.value=new Date().toISOString().split('T')[0];})();
+
+// ======= LEAFLET MAP INTEGRATION =======
+const CWA_STATIONS=[
+  {id:'466910',name:'臺北',lat:25.0375,lon:121.5064},
+  {id:'466920',name:'板橋',lat:24.9976,lon:121.4428},
+  {id:'466940',name:'淡水',lat:25.1646,lon:121.4489},
+  {id:'466990',name:'基隆',lat:25.1333,lon:121.7406},
+  {id:'467490',name:'臺中',lat:24.1457,lon:120.6841},
+  {id:'467550',name:'高雄',lat:22.5661,lon:120.3116},
+  {id:'467080',name:'宜蘭',lat:24.7639,lon:121.7569},
+  {id:'467481',name:'花蓮',lat:23.9753,lon:121.6133},
+  {id:'467660',name:'臺東',lat:22.7522,lon:121.1548},
+  {id:'467600',name:'恆春',lat:22.0042,lon:120.7448},
+];
+function findNearestStation(lat,lon){
+  let best=CWA_STATIONS[0],bestD=1e9;
+  for(const s of CWA_STATIONS){
+    const d=Math.sqrt((s.lat-lat)**2+(s.lon-lon)**2);
+    if(d<bestD){bestD=d;best=s;}
+  }
+  return best;
+}
+let _leafletMap=null,_mapMarker=null,_mapOpen=false,_bldgLayer=null;
+function initLeafletMap(){
+  if(_leafletMap)return;
+  const mc=document.getElementById('map-container');
+  if(!mc||typeof L==='undefined')return;
+  _leafletMap=L.map(mc,{zoomControl:true,attributionControl:true}).setView([25.04,121.53],16);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains:'abcd',maxZoom:19
+  }).addTo(_leafletMap);
+  _mapMarker=L.circleMarker([25.04,121.53],{radius:7,color:'#7fb3f5',fillColor:'#7fb3f5',fillOpacity:0.8,weight:2}).addTo(_leafletMap);
+  _mapMarker.bindTooltip('模擬位置',{permanent:false,direction:'top',className:'map-tooltip'});
+  _leafletMap.on('click',function(e){onMapClick(e.latlng.lat,e.latlng.lng);});
+  // Show CWA stations as small dots
+  CWA_STATIONS.forEach(s=>{
+    L.circleMarker([s.lat,s.lon],{radius:3,color:'rgba(240,192,64,0.6)',fillColor:'#f0c040',fillOpacity:0.5,weight:1})
+      .bindTooltip(s.name+' ('+s.id+')',{direction:'top',className:'map-tooltip'})
+      .addTo(_leafletMap);
+  });
+}
+async function onMapClick(lat,lon){
+  // Update marker
+  if(_mapMarker)_mapMarker.setLatLng([lat,lon]);
+  document.getElementById('map-coord').textContent=lat.toFixed(4)+', '+lon.toFixed(4);
+  // Update city selector to 'custom'
+  const sel=document.getElementById('city-sel');
+  sel.value='custom';
+  document.getElementById('custom-row').style.display='flex';
+  document.getElementById('custom-coord').value=lat.toFixed(4)+','+lon.toFixed(4);
+  // Find & select nearest CWA station
+  const nearest=findNearestStation(lat,lon);
+  const cwaSel=document.getElementById('cwa-station');
+  if(cwaSel){cwaSel.value=nearest.id;}
+  document.getElementById('map-station').textContent=nearest.name+' ('+nearest.id+') '+((Math.sqrt((nearest.lat-lat)**2+(nearest.lon-lon)**2)*111).toFixed(1))+'km';
+  // Fetch weather
+  const alt=parseInt(document.getElementById('alt-sel').value)||10;
+  const btn=document.getElementById('btn-fetch');
+  btn.textContent='⌄ 定位取得中...';btn.style.opacity='0.6';
+  await fetchWeather(lat,lon,alt);
+  btn.textContent='⟳ 取得即時數據';btn.style.opacity='';
+  // Fetch OSM buildings for map overlay
+  fetchOSMBuildings(lat,lon);
+}
+async function fetchOSMBuildings(lat,lon){
+  if(!_leafletMap)return;
+  if(_bldgLayer){_leafletMap.removeLayer(_bldgLayer);_bldgLayer=null;}
+  try{
+    const q=`[out:json][timeout:8];(way["building"](around:250,${lat},${lon});relation["building"](around:250,${lat},${lon}););out geom;`;
+    const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));
+    if(!r.ok)return;
+    const data=await r.json();
+    const features=data.elements.filter(e=>e.geometry).map(e=>({
+      type:'Feature',
+      properties:{building:e.tags?.building||'yes',name:e.tags?.name||''},
+      geometry:{type:'Polygon',coordinates:[e.geometry.map(p=>[p.lon,p.lat])]}
+    }));
+    if(!features.length)return;
+    _bldgLayer=L.geoJSON({type:'FeatureCollection',features},{
+      style:{color:'rgba(127,179,245,0.5)',weight:1,fillColor:'rgba(127,179,245,0.15)',fillOpacity:0.3},
+      onEachFeature:(f,layer)=>{if(f.properties.name)layer.bindTooltip(f.properties.name,{direction:'top'});}
+    }).addTo(_leafletMap);
+  }catch(e){console.warn('OSM building fetch failed:',e.message);}
+}
+// GPS geolocation
+document.getElementById('map-gps-btn')?.addEventListener('click',()=>{
+  if(!navigator.geolocation){document.getElementById('map-station').textContent='✖ 無法定位';return;}
+  document.getElementById('map-station').textContent='⌄ 定位中...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude,lon=pos.coords.longitude;
+    if(_leafletMap)_leafletMap.setView([lat,lon],17);
+    onMapClick(lat,lon);
+  },err=>{
+    document.getElementById('map-station').textContent='✖ 定位失敗: '+err.message;
+  },{enableHighAccuracy:true,timeout:10000});
+});
+// Map panel toggle
+document.getElementById('btn-map')?.addEventListener('click',()=>{
+  _mapOpen=!_mapOpen;
+  document.getElementById('map-panel').classList.toggle('show',_mapOpen);
+  document.getElementById('btn-map').classList.toggle('on',_mapOpen);
+  if(_mapOpen){
+    initLeafletMap();
+    setTimeout(()=>{if(_leafletMap)_leafletMap.invalidateSize();},150);
+    // Sync map to current city selection
+    const sel=document.getElementById('city-sel');
+    let lat=25.04,lon=121.53;
+    if(sel.value==='custom'){
+      const v=(document.getElementById('custom-coord').value||'25.04,121.53').split(',').map(Number);
+      lat=v[0]||25.04;lon=v[1]||121.53;
+    }else{[lat,lon]=sel.value.split(',').map(Number);}
+    _leafletMap.setView([lat,lon],16);
+    if(_mapMarker)_mapMarker.setLatLng([lat,lon]);
+    document.getElementById('map-coord').textContent=lat.toFixed(4)+', '+lon.toFixed(4);
+    const nearest=findNearestStation(lat,lon);
+    document.getElementById('map-station').textContent=nearest.name+' ('+nearest.id+')';
+  }
+});
+
+})();
+</script>
